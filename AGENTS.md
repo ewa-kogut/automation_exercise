@@ -83,6 +83,9 @@ When tests are added or changed, keep `README.md` in sync:
 - `docs/test-cases.md`: steps, expected results and every difference from the scenario on the site, with the reason;
 - the *Roadmap*: move finished items to **Done**.
 
+`.github/copilot-instructions.md` is a short version of this file for GitHub Copilot. When a rule
+here changes, update it there too, so the two never contradict each other.
+
 Before a commit, run `/check-readme` to find gaps (`/check-readme fix` also fills them).
 
 ## Git

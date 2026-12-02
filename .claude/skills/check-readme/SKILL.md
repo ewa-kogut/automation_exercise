@@ -14,8 +14,8 @@ for the changes on the current branch and in the working tree.
 
 - Without `fix`: change nothing, only report.
 - With `fix`: edit only documentation: `README.md`, `docs/test-cases.md`, the *Layout* list in
-  `AGENTS.md` and the skill list in `CLAUDE.md`. Never change code, tests or configuration to match
-  the docs. If the docs look right and the code looks wrong, report it instead.
+  `AGENTS.md`, the skill list in `CLAUDE.md` and `.github/copilot-instructions.md`. Never change
+  code, tests or configuration to match the docs. If the docs look right and the code looks wrong, report it instead.
 - Never commit, push, stage or switch branches.
 - Never print secrets. Write placeholders such as `<API token>`, never real values, even when an
   environment variable or a local file holds one.
@@ -50,6 +50,7 @@ the changes don't touch.
 | `docker/` | *Local Tools (Docker)*: the table row, port and start command |
 | `.claude/skills/` | The *Claude Code Skills* table in `README.md`, the tree, and the skill list in `CLAUDE.md` |
 | `.mcp.json` | The *MCP Servers* section: every server and every environment variable it reads |
+| A rule in `AGENTS.md` (*Conventions*, *Commands*, secrets) | The short version in `.github/copilot-instructions.md` says the same, or leaves the rule out. It never contradicts `AGENTS.md` |
 | A JUnit extension or `META-INF/services` | The tree comments, and *Framework Design* or the tool's section when the behaviour changes what the reader sees |
 
 Then look for stale references: class, method, file, setting and command names in `backticks` in
