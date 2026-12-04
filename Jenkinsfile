@@ -24,7 +24,9 @@ def testIdsFilter() {
 
 // Live Test Dashboard. Its server listens on this port on the Jenkins machine.
 def dashboardUrl() {
-  return 'http://localhost:8095'
+  // 127.0.0.1, not localhost: the dashboard listens on IPv4 only, and Windows PowerShell
+  // tries IPv6 (::1) first for localhost, so every check timed out.
+  return 'http://127.0.0.1:8095'
 }
 
 // True when startDashboard() found the server running or started it.
