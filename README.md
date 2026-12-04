@@ -31,9 +31,11 @@ automation-exercise-tests
 │   ├── new-api-test/SKILL.md             # automate an API scenario
 │   ├── check-secrets/SKILL.md            # look for credentials before a commit
 │   └── check-readme/SKILL.md             # check that README and docs match the changes
-├── .github/workflows
-│   ├── code-review.yml                   # GitHub Actions: Claude reviews pull requests into develop
-│   └── tests.yml                         # GitHub Actions: runs all tests on pull requests and pushes
+├── .github
+│   ├── copilot-instructions.md           # GitHub Copilot: short version of the AGENTS.md rules
+│   └── workflows
+│       ├── code-review.yml               # GitHub Actions: Claude reviews pull requests into develop
+│       └── tests.yml                     # GitHub Actions: runs all tests on pull requests and pushes
 ├── .mcp.json                             # MCP servers for Claude Code: Jira, Jenkins, ReportPortal (secrets from env vars)
 ├── .mvn/wrapper
 │   └── maven-wrapper.properties          # pins the Maven version used by mvnw
@@ -400,7 +402,7 @@ The repository includes [Claude Code](https://claude.com/claude-code) skills in 
 | `/new-ui-test <number>` | Automates a scenario from the site: checks the live pages, writes page objects and the test with cleanup, runs it three times and updates the documentation |
 | `/new-api-test <number or description>` | Automates an API from the site or an extra case: checks the real response with `curl`, writes the client method and the test with cleanup, runs it three times and updates the documentation |
 | `/check-secrets [reports]` | Before a commit or push, looks for passwords, keys, tokens, real email addresses and personal paths, and reports them with masked values. It changes nothing |
-| `/check-readme [fix] [base]` | After something is added, changed or removed, checks that `README.md`, `docs/test-cases.md`, the `AGENTS.md` layout and the `CLAUDE.md` skill list match the code: the structure tree, test IDs, settings, Jenkins, Docker, MCP and skills. Compares with `develop` unless another base is given. Reports only; with `fix` it also updates the docs, never the code |
+| `/check-readme [fix] [base]` | After something is added, changed or removed, checks that `README.md`, `docs/test-cases.md`, the `AGENTS.md` layout, the `CLAUDE.md` skill list and the Copilot instructions match the code: the structure tree, test IDs, settings, Jenkins, Docker, MCP and skills. Compares with `develop` unless another base is given. Reports only; with `fix` it also updates the docs, never the code |
 
 None of the skills commits, pushes or switches branches.
 
@@ -414,6 +416,12 @@ None of the skills commits, pushes or switches branches.
 ```
 
 The agent fixes framework problems: changed locators, missing waits, test bugs and compile errors. It does not weaken assertions, disable tests or touch credentials. When the application itself behaves differently, or the cause is test data or the environment, it reports the problem with evidence instead of changing the test. It never commits.
+
+## GitHub Copilot
+
+[GitHub Copilot](https://github.com/features/copilot) reads `.github/copilot-instructions.md` in its chat and code suggestions. The file is a short version of `AGENTS.md`: code style, test structure, locator order, API checks and secrets. Claude Code and Copilot therefore follow the same project rules. `AGENTS.md` is the full version: when a rule there changes, update the short version too.
+
+To use it in IntelliJ IDEA, install the **GitHub Copilot** plugin (*Settings → Plugins → Marketplace*) and sign in with a GitHub account. The free plan, Copilot Free, is enough. Code from Copilot goes through the same checks as any other code: the tests on the pull request and the review.
 
 ## MCP Servers
 
@@ -484,6 +492,7 @@ The link in the description is clickable when *Manage Jenkins → Security → M
 - [x] Jenkins pipeline (`Jenkinsfile`) with JUnit and Allure reports
 - [x] GitHub Actions pipeline with a status badge
 - [x] AI code review of pull requests into `develop` (Claude), merge blocked until comments are resolved
+- [x] GitHub Copilot instructions (`.github/copilot-instructions.md`), the same rules as `AGENTS.md`
 - [x] Tests on every pull request, protected `develop` and `main` branches (rulesets)
 - [x] API: products list (GET) and unsupported POST
 - [x] API: `verifyLogin` positive and negative cases
