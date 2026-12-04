@@ -454,7 +454,7 @@ Java sources follow [Google Java Style](https://google.github.io/styleguide/java
 .\mvnw -B test "-Dmaven.test.additionalClasspath=C:\path\to\live-test-dashboard.jar"
 ```
 
-In Jenkins, tick **DASHBOARD** in *Build with Parameters*, and open the **Dashboard** link in the build's description or Console Output. If nothing answers at http://localhost:8095, the build starts the server itself (`java -jar` with **DASHBOARD_JAR**), and the server keeps running after the build, so the link keeps working. Both test stages appear together as one run. If the jar is missing or the server does not start, the build runs normally without it.
+In Jenkins, tick **DASHBOARD** in *Build with Parameters*, and open the **Dashboard** link in the build's description or Console Output. If nothing answers at http://127.0.0.1:8095, the build starts the server itself (`java -jar` with **DASHBOARD_JAR**), and the server keeps running after the build, so the link keeps working. Both test stages appear together as one run. If the jar is missing or the server does not start, the build runs normally without it. The build uses `127.0.0.1`, not `localhost`: the server listens on IPv4 only, and Windows PowerShell tries IPv6 (`::1`) first for `localhost`, so the check would time out.
 
 The link in the description is clickable when *Manage Jenkins → Security → Markup Formatter* is set to **Safe HTML**. With **Plain text**, use the link in the Console Output.
 
