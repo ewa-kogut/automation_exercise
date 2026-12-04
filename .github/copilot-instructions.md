@@ -22,7 +22,7 @@ The most important rules, in short:
 - Every test has `// Arrange`, `// Act` and `// Assert` sections, a `@DisplayName` and a unique
   `@Tag` ID: `TC-xx` for UI, `API-xx` for API.
 - Use AssertJ `assertThat` with `.as(...)` descriptions for boolean checks.
-- Tests are independent: unique test data (e.g. an email with a UUID) and cleanup in `@AfterEach`.
+- Tests are independent. Each UI test gets a fresh browser from `WebTestBase`.
 - Only classes that contain tests end with `Tests`.
 
 ## Page objects
