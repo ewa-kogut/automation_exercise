@@ -2,7 +2,8 @@
 
 Descriptions of the automated test cases. Each ID is the JUnit `@Tag` on the test, and the number
 matches the scenario on the site: `TC-nn` for [UI test cases](https://automationexercise.com/test_cases),
-`API-nn` for the [API list](https://automationexercise.com/api_list). Run one case with
+`API-nn` for the [API list](https://automationexercise.com/api_list). Cucumber scenarios have
+their own numbers, `BDD-nn`, taken from the Gherkin tag (`@BDD-01`). Run one case with
 `./mvnw -B test -Dgroups=TC-02`.
 
 Every case says where the automated test differs from the scenario on the site, and why.
@@ -48,6 +49,10 @@ Every case says where the automated test differs from the scenario on the site, 
 | [API-12](#api-12-delete-user-account) | Delete user account | API | `AccountApiTests#shouldDeleteAccount` |
 | [API-13](#api-13-update-user-account) | Update user account | API | `AccountApiTests#shouldUpdateAccount` |
 | [API-14](#api-14-get-user-detail-by-email) | Get user detail by email | API | `AccountApiTests#shouldReturnUserDetailByEmail` |
+| [BDD-01](#bdd-01-login-with-valid-credentials) | Login with valid credentials | UI (Cucumber) | `login.feature` |
+| [BDD-02](#bdd-02-login-with-invalid-credentials) | Login with invalid credentials | UI (Cucumber) | `login.feature` |
+| [BDD-03](#bdd-03-login-with-an-account-deleted-through-the-api) | Login with an account deleted through the API | Hybrid (Cucumber) | `account.feature` |
+| [BDD-04](#bdd-04-login-with-a-name-changed-through-the-api) | Login with a name changed through the API | Hybrid (Cucumber) | `account.feature` |
 
 ## UI
 
@@ -395,3 +400,66 @@ change was saved.
 | Request | Expected result |
 | --- | --- |
 | `GET /api/getUserDetailByEmail` with `email` | HTTP `200`, `responseCode` `200`, `user.email` and `user.name` match the created account. |
+
+## BDD (Cucumber)
+
+Gherkin scenarios in `src/test/resources/features`, with step definitions in the `bdd` package.
+The site has no BDD scenarios, so these cases have their own numbers. Each scenario gets a fresh
+browser on the home page, as the JUnit UI tests do.
+
+### BDD-01 Login with valid credentials
+
+The same check as TC-02, written in Gherkin.
+
+| Step | Gherkin | Expected result |
+| --- | --- | --- |
+| 1 | `Given I am on the login page` | The login form is shown. |
+| 2 | `When I log in with valid credentials` | The test account's email and password are submitted. |
+| 3 | `Then I am logged in` | "Logged in as" is visible in the header. |
+
+**Differs from TC-02:** nothing in the checks. The feature file says "valid credentials" and never
+contains the email or password, so they stay out of the reports.
+
+### BDD-02 Login with invalid credentials
+
+The same check as TC-03, written as a `Scenario Outline` that runs once for each row of `Examples`:
+unknown email, wrong password, unknown email and wrong password. The data of each row is the same
+as in TC-03.
+
+| Step | Gherkin | Expected result |
+| --- | --- | --- |
+| 1 | `Given I am on the login page` | The login form is shown. |
+| 2 | `When I log in with <case>` | The email and password of the row are submitted. |
+| 3 | `Then I see the error "Your email or password is incorrect!"` | The error is shown. |
+| 4 | `And I am not logged in` | "Logged in as" is not shown. |
+
+### BDD-03 Login with an account deleted through the API
+
+A hybrid case: the API prepares the data, and the UI checks what the user sees. Each run uses a
+new account with a random email, so the shared test account is never changed.
+
+| Step | Gherkin | Expected result |
+| --- | --- | --- |
+| 1 | `Given I am a registered user through the API` | `POST /api/createAccount`: `responseCode` `201`, "User created!". |
+| 2 | `And I am on the login page` | The login form is shown. |
+| 3 | `Given I delete my account through the API` | `DELETE /api/deleteAccount`: `responseCode` `200`, "Account deleted!". |
+| 4 | `When I log in with my account` | The deleted account's email and password are submitted. |
+| 5 | `Then I see the error "Your email or password is incorrect!"` | The error is shown. |
+| 6 | `And I am not logged in` | "Logged in as" is not shown. |
+
+**Why:** checks that deleting an account in the backend also blocks login in the website.
+
+### BDD-04 Login with a name changed through the API
+
+| Step | Gherkin | Expected result |
+| --- | --- | --- |
+| 1 | `Given I am a registered user through the API` | `POST /api/createAccount` with the name "Test User": `responseCode` `201`. |
+| 2 | `And I am on the login page` | The login form is shown. |
+| 3 | `Given I change the name of my account to "Anna Updated" through the API` | `PUT /api/updateAccount`: `responseCode` `200`, "User updated!". |
+| 4 | `When I log in with my account` | The account's email and password are submitted. |
+| 5 | `Then I am logged in as "Anna Updated"` | The header shows "Logged in as Anna Updated". |
+
+**Why:** checks that the website shows the data saved through the API, not a cached copy.
+
+**Cleanup (BDD-03 and BDD-04):** after the scenario, an `@After` hook deletes the account through
+the API. In BDD-03 the account is already gone, so the API answers `404`, which the cleanup accepts.

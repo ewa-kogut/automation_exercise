@@ -13,7 +13,8 @@ UI and API test automation framework for [Automation Exercise](https://automatio
 | Test execution | Maven Surefire | 3.5.2 |
 | UI automation | Selenium WebDriver | 4.52.0 |
 | API automation | REST Assured | 5.5.6 |
-| Test runner | JUnit 5 (Jupiter) | 5.12.2 |
+| Test runner | JUnit 5 (Jupiter) | 5.14.5 |
+| BDD | Cucumber (cucumber-java, cucumber-picocontainer, cucumber-junit-platform-engine) | 7.34.9 |
 | Assertions | AssertJ | 3.26.3 |
 | Retrying API cleanup | Awaitility | 4.3.0 |
 | Reporting | Allure Report (allure-jupiter, allure-rest-assured, allure-maven) | 2.35.5 / plugin 3.1.0 |
@@ -89,12 +90,18 @@ automation-exercise-tests
         ├── java/com/qa/automation
         │   ├── api
         │   │   ├── AccountApiTests.java      # account lifecycle: create, delete, update, get by email
-        │   │   ├── ApiAssertions.java        # shared check of HTTP status, responseCode, message
+        │   │   ├── ApiAssertions.java        # shared check of HTTP status, responseCode, message; also used by Cucumber steps
         │   │   ├── ProductsApiTests.java     # productsList: GET, POST not supported; searchProduct: match, missing param
         │   │   ├── BrandsApiTests.java       # brandsList: GET list, PUT not supported
         │   │   ├── LoginApiTests.java        # verifyLogin: valid, invalid, missing params, DELETE
-        │   │   ├── TestAccountCleanup.java   # deletes accounts that tests created, also used by UI tests
-        │   │   └── TestAccountData.java      # account form data for the API, also used by UI tests
+        │   │   ├── TestAccountCleanup.java   # deletes accounts that tests created, also used by UI tests and Cucumber steps
+        │   │   └── TestAccountData.java      # account form data for the API, also used by UI tests and Cucumber steps
+        │   ├── bdd                           # Cucumber: step definitions, hooks and the runner
+        │   │   ├── AccountSteps.java         # creates, updates and deletes the scenario's account through the API; cleanup hook
+        │   │   ├── LoginSteps.java           # login steps for login.feature and account.feature
+        │   │   ├── RunCucumberTests.java     # JUnit Platform suite that runs the .feature files
+        │   │   ├── TestContext.java          # one scenario's account data, shared by the step classes (PicoContainer)
+        │   │   └── WebHooks.java             # fresh browser before each scenario, screenshot on failure, quit after
         │   └── webui
         │       ├── WebTestBase.java          # driver setup/teardown, opens app, accepts cookies
         │       ├── CartTests.java            # adding products to the cart
@@ -106,6 +113,9 @@ automation-exercise-tests
         └── resources
             ├── META-INF/services/...Extension # registers console progress and the ReportPortal agent (QuietFixturesReportPortalExtension)
             ├── allure.properties             # writes Allure results to target/allure-results
+            ├── features
+            │   ├── account.feature           # hybrid: account changed through the API, login in the UI
+            │   └── login.feature             # login with valid and invalid credentials
             ├── junit-platform.properties     # turns on JUnit extension auto-detection
             ├── reportportal.properties       # ReportPortal endpoint, project, launch; off by default
             └── simplelogger.properties       # SLF4J: show only warnings and errors
@@ -113,7 +123,7 @@ automation-exercise-tests
 
 ## Current Test Coverage
 
-Each test has a unique ID, a JUnit `@Tag` that matches the scenario number on the site (extra cases that are not on the site continue after its last scenario, from `TC-27`): `TC-nn` for [UI test cases](https://automationexercise.com/test_cases), `API-nn` for the [API list](https://automationexercise.com/api_list). Use IDs to run selected tests (see [Running Tests](#running-tests) and [Jenkins](#jenkins)). Steps, expected results and differences from the site's scenarios are described in [docs/test-cases.md](docs/test-cases.md).
+Each test has a unique ID, a JUnit `@Tag` that matches the scenario number on the site (extra cases that are not on the site continue after its last scenario, from `TC-27`): `TC-nn` for [UI test cases](https://automationexercise.com/test_cases), `API-nn` for the [API list](https://automationexercise.com/api_list), and `BDD-nn` for the Cucumber scenarios, which have their own numbers (a Gherkin tag such as `@BDD-01` becomes the JUnit tag `BDD-01`). Use IDs to run selected tests (see [Running Tests](#running-tests) and [Jenkins](#jenkins)). Steps, expected results and differences from the site's scenarios are described in [docs/test-cases.md](docs/test-cases.md).
 
 | ID | Layer | Test class | Scenario | Status |
 | --- | --- | --- | --- | --- |
@@ -145,6 +155,10 @@ Each test has a unique ID, a JUnit `@Tag` that matches the scenario number on th
 | `API-12` | API | `AccountApiTests` | `DELETE /api/deleteAccount` – deletes the user, who can no longer be found (`200`) | Implemented |
 | `API-13` | API | `AccountApiTests` | `PUT /api/updateAccount` – updates the user, the change is saved (`200`) | Implemented |
 | `API-14` | API | `AccountApiTests` | `GET /api/getUserDetailByEmail` – returns the user's details (`200`) | Implemented |
+| `BDD-01` | UI (Cucumber) | `login.feature` | Login with valid credentials shows "Logged in as" | Implemented |
+| `BDD-02` | UI (Cucumber) | `login.feature` | Invalid credentials show "Your email or password is incorrect!" – unknown email, wrong password, both (Scenario Outline) | Implemented |
+| `BDD-03` | Hybrid (Cucumber) | `account.feature` | Account created and then deleted through the API cannot log in through the UI | Implemented |
+| `BDD-04` | Hybrid (Cucumber) | `account.feature` | Name changed through the API is shown as "Logged in as &lt;new name&gt;" after login in the UI | Implemented |
 
 ## Framework Design
 
@@ -155,6 +169,8 @@ Each test has a unique ID, a JUnit `@Tag` that matches the scenario number on th
 **Failure artifacts.** `WebTestBase` registers `ScreenshotOnFailureExtension`. When a UI test fails, the extension saves a screenshot (`.png`) and the page HTML (`.html`) to `target/screenshots/` while the browser is still open. It also prints the current URL, the page title and both file paths to the console, and attaches the screenshot and HTML to the Allure report (and to ReportPortal when it is on). When the site shows its overload page, which has no title, the console says `page: SITE OVERLOADED (queue full)` instead, so a CI log without screenshots still shows whether the site or the test is at fault. Screenshots can show the test account's email address, so treat them as sensitive when sharing build artifacts.
 
 **API clients.** HTTP calls live in client classes (`api/clients`), and tests only call client methods and assert on the result. Clients extend `BaseApiClient`, which reads `api.base.url` and starts every request with `request()`: the base URL plus the `AllureRestAssured` filter, so the Allure report shows each request and response. A new client only extends `BaseApiClient` and adds its endpoint methods, e.g. `request().when().get("/brandsList")`. Tests create clients with `new BrandsApiClient()`.
+
+**Cucumber (BDD).** Gherkin scenarios live in `src/test/resources/features`, and their step definitions in the `bdd` package. `RunCucumberTests` is a JUnit Platform suite, so Surefire runs the scenarios together with the JUnit tests. The steps reuse the page objects and API clients. `WebHooks` gives every scenario a fresh browser, like `WebTestBase`. Step classes share one scenario's data through `TestContext`, which PicoContainer creates for each scenario and passes to their constructors. Feature files never contain an email or a password: "valid credentials" means the test account from the configuration, and "my account" means the account that the scenario created through the API. An `@After` hook deletes that account after the scenario. The Jenkins stages filter tests by package (`api`, `webui`), so Jenkins does not run the scenarios yet, and the console progress lines (`[TEST] START / PASSED`) come from a JUnit extension that does not see them.
 
 **Note on the API under test.** Automation Exercise returns HTTP `200` even for error cases and puts the real status in the `responseCode` field of the body. The response is also served as `text/html`, so tests parse the body explicitly with `JsonPath.from(response.asString())` and assert on both the HTTP status and `responseCode`.
 
@@ -264,6 +280,13 @@ Run tests by ID (comma-separated, see [Current Test Coverage](#current-test-cove
 ./mvnw test -Dgroups=TC-02,TC-04,API-07
 ```
 
+Run only the Cucumber scenarios, or one of them by its tag:
+
+```bash
+./mvnw test -Dtest=RunCucumberTests
+./mvnw test -Dgroups=BDD-03
+```
+
 Run only API tests (no browser needed):
 
 ```bash
@@ -282,7 +305,7 @@ In PowerShell, wrap each `-D` argument in quotes, otherwise the dots in the prop
 .\mvnw.cmd test "-Dtest=LoginTests" "-Dtest.user.email=you@example.com" "-Dtest.user.password=secret"
 ```
 
-Tests can also be run from IntelliJ IDEA with the JUnit runner.
+Tests can also be run from IntelliJ IDEA with the JUnit runner. With the Cucumber for Java plugin, a `.feature` file or a single scenario runs from the green arrow next to it.
 
 ## Allure Report
 
@@ -327,7 +350,7 @@ One-time Jenkins setup:
 5. *New Item → Pipeline*. In *Pipeline*, choose *Pipeline script from SCM → Git*, set the repository URL, branch `*/develop` and script path `Jenkinsfile`.
 6. *Build with Parameters* (*Build Now* before the first build). Each build then shows **Allure Report** and **Test Result** links.
 
-The **TEST_IDS** parameter chooses the tests. The default `ALL` (also `All` or `all`) runs every test, and an empty value does the same. To run selected tests, enter their IDs separated by commas, e.g. `TC-02, TC-04, API-07`. Case and spaces do not matter. A stage with none of the selected tests runs nothing and stays green. Jenkins reads the parameter definitions during a build, so a new parameter appears only after the first build that uses the changed `Jenkinsfile`.
+The **TEST_IDS** parameter chooses the tests. The default `ALL` (also `All` or `all`) runs every test, and an empty value does the same. To run selected tests, enter their IDs separated by commas, e.g. `TC-02, TC-04, API-07`. Case and spaces do not matter. Cucumber IDs (`BDD-nn`) are not run by Jenkins yet, because the stages filter by package (`api`, `webui`). A stage with none of the selected tests runs nothing and stays green. Jenkins reads the parameter definitions during a build, so a new parameter appears only after the first build that uses the changed `Jenkinsfile`.
 
 Other parameters:
 
@@ -479,6 +502,7 @@ The link in the description is clickable when *Manage Jenkins → Security → M
 - [x] Hybrid: account created through the API, login and order in the UI, deletion checked through the API
 - [x] UI: subscription from the home and cart pages
 - [x] UI: negative cases – signup with an existing email, search with no results
+- [x] BDD with Cucumber: login scenarios and hybrid account scenarios (API + UI), shared state with PicoContainer
 - [x] Screenshot and page HTML on UI test failure
 - [x] Headless browser switch (`remote`) for Jenkins / CI
 - [x] Browser selection (`browser`: Chrome, Edge, Firefox, mobile emulation in Chrome)
@@ -507,6 +531,7 @@ The link in the description is clickable when *Manage Jenkins → Security → M
 **Next**
 
 - [ ] UI: categories and brands
+- [ ] Cucumber scenarios in Jenkins, the console progress and the reports (Allure, ReportPortal)
 - [ ] JUnit tags (`smoke`, `regression`)
 - [ ] ReportPortal: REST Assured request/response logs
 
