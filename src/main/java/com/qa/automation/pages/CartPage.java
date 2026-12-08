@@ -49,6 +49,15 @@ public class CartPage extends BasePage {
     click(registerLoginLink);
   }
 
+  /** Clicks the X in the product's row; the site removes the row without reloading the page. */
+  public void removeProduct(String productId) {
+    click(By.cssSelector(".cart_quantity_delete[data-product-id='" + productId + "']"));
+  }
+
+  public boolean isProductRemoved(String productId) {
+    return isNotVisible(By.id("product-" + productId), Timeouts.MEDIUM);
+  }
+
   public List<String> getProductNames() {
     return getTexts(productNames);
   }

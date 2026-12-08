@@ -3,6 +3,7 @@ package com.qa.automation.webui;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.qa.automation.pages.CartPage;
+import com.qa.automation.pages.HomePage;
 import com.qa.automation.pages.ProductsPage;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
@@ -38,6 +39,37 @@ public class CartTests extends WebTestBase {
     assertThat(cartPage.getPrices()).containsExactly(firstPrice, secondPrice);
     assertThat(cartPage.getQuantities()).containsExactly("1", "1");
     assertThat(cartPage.getTotals()).containsExactly(firstPrice, secondPrice);
+  }
+
+  @Test
+  @Tag("TC-17")
+  @DisplayName("Should remove the chosen product from the cart and keep the other one")
+  void shouldRemoveProductFromCart() {
+    // Arrange
+    HomePage homePage = new HomePage(driver);
+    ProductsPage productsPage = new ProductsPage(driver);
+    CartPage cartPage = new CartPage(driver);
+    assertThat(homePage.isHomePageVisible()).as("Precondition: home page is visible").isTrue();
+    productsPage.openProductsPage();
+    String firstName = productsPage.getProductName(FIRST_PRODUCT_ID);
+    String secondName = productsPage.getProductName(SECOND_PRODUCT_ID);
+    productsPage.addProductToCart(FIRST_PRODUCT_ID);
+    productsPage.continueShopping();
+    productsPage.addProductToCart(SECOND_PRODUCT_ID);
+    productsPage.continueShopping();
+    cartPage.openCartPage();
+    assertThat(cartPage.getProductNames())
+        .as("Precondition: both products are in the cart")
+        .containsExactly(firstName, secondName);
+
+    // Act
+    cartPage.removeProduct(FIRST_PRODUCT_ID);
+
+    // Assert
+    assertThat(cartPage.isProductRemoved(FIRST_PRODUCT_ID))
+        .as("Row of the removed product should disappear")
+        .isTrue();
+    assertThat(cartPage.getProductNames()).containsExactly(secondName);
   }
 
   @Test

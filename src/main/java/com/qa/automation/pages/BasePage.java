@@ -91,6 +91,11 @@ public abstract class BasePage {
     click(locator);
   }
 
+  /** Waits for a JavaScript {@code alert} or {@code confirm} dialog and clicks OK. */
+  protected void acceptAlert() {
+    new WebDriverWait(driver, Timeouts.MEDIUM).until(ExpectedConditions.alertIsPresent()).accept();
+  }
+
   protected void hover(By locator) {
     new Actions(driver).moveToElement(waitForVisible(locator)).perform();
   }
