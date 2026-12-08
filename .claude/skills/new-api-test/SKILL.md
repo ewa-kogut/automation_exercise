@@ -55,8 +55,8 @@ that are easy to skip.
 - Boolean checks get an `.as(...)` description.
 - Variations of one scenario (missing parameters, invalid values) are one `@ParameterizedTest`. Its
   `@MethodSource` uses the short method name.
-- **Test data:** generate a new email for each run (`"test-" + UUID.randomUUID() + "@example.com"`)
-  and use a fixed fake password. Never pass real credentials as test parameters.
+- **Test data:** generate a new email for each run (`TestAccountData.uniqueEmail()`)
+  and the fake password `TestAccountData.PASSWORD`. Never pass real credentials as test parameters.
 - **Cleanup:** if the test creates an account, add an `@AfterEach` that calls
   `TestAccountCleanup.deleteAccount(email, PASSWORD)`, so a failed run leaves nothing behind.
 

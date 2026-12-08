@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.qa.automation.components.SubscriptionFooter;
 import com.qa.automation.pages.CartPage;
-import java.util.UUID;
+import com.qa.automation.testdata.TestAccountData;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -13,7 +13,7 @@ public class SubscriptionTests extends WebTestBase {
 
   private static final String SUCCESS_MESSAGE = "You have been successfully subscribed!";
 
-  private final String email = "test-" + UUID.randomUUID() + "@example.com";
+  private final String email = TestAccountData.uniqueEmail();
 
   @Test
   @Tag("TC-10")

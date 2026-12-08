@@ -40,6 +40,7 @@ Use the Maven Wrapper. Maven is not installed globally.
   - `webui/` – UI tests and their base class, `WebTestBase`
   - `api/` – API tests, `ApiAssertions`, `TestAccountCleanup`
   - `bdd/` – Cucumber step definitions, `WebHooks`, `TestContext` and the runner `RunCucumberTests`
+  - `testdata/` – `TestAccountData`: name, password, `uniqueEmail()` and API form data for test accounts
 - `src/test/resources/features/` – Cucumber `.feature` files
 
 ## Conventions

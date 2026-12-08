@@ -1,14 +1,16 @@
 package com.qa.automation.api;
 
 import static com.qa.automation.api.ApiAssertions.assertApiResponse;
+import static com.qa.automation.testdata.TestAccountData.NAME;
+import static com.qa.automation.testdata.TestAccountData.PASSWORD;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.qa.automation.api.clients.AccountApiClient;
+import com.qa.automation.testdata.TestAccountData;
 import io.restassured.path.json.JsonPath;
 import io.restassured.response.Response;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -18,11 +20,9 @@ class AccountApiTests {
 
   private static final String ACCOUNT_NOT_FOUND_MESSAGE =
       "Account not found with this email, try another email!";
-  private static final String NAME = "Test User";
-  private static final String PASSWORD = "Test-password-1";
 
   private final AccountApiClient accountApiClient = new AccountApiClient();
-  private final String email = "test-" + UUID.randomUUID() + "@example.com";
+  private final String email = TestAccountData.uniqueEmail();
 
   @AfterEach
   void deleteTestAccount() {
