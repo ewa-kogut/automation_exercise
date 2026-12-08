@@ -13,7 +13,7 @@ UI and API test automation framework for [Automation Exercise](https://automatio
 | Test execution | Maven Surefire | 3.5.2 |
 | UI automation | Selenium WebDriver | 4.52.0 |
 | API automation | REST Assured | 5.5.6 |
-| Test runner | JUnit 5 (Jupiter) | 5.14.5 |
+| Test runner | JUnit 5 (Jupiter, Platform Suite) | 5.14.5 |
 | BDD | Cucumber (cucumber-java, cucumber-picocontainer, cucumber-junit-platform-engine) | 7.34.9 |
 | Assertions | AssertJ | 3.26.3 |
 | Retrying API cleanup | Awaitility | 4.3.0 |
@@ -67,7 +67,7 @@ automation-exercise-tests
     │   │   │   ├── Config.java               # layered configuration loader
     │   │   │   └── Timeouts.java             # SHORT / MEDIUM / LONG wait durations
     │   │   ├── driver
-    │   │   │   ├── DriverFactory.java        # creates Chrome, Edge, Firefox or mobile Chrome, locally or on Grid; blocks ads
+    │   │   │   ├── DriverFactory.java        # creates Chrome, Edge, Firefox or mobile Chrome, locally or on Grid; blocks ads; sends uploaded files to Grid
     │   │   │   └── DriverManager.java        # holds the current test's WebDriver
     │   │   ├── extensions
     │   │   │   ├── ConsoleProgressExtension.java # prints each test's start, result, time and error to the console
@@ -116,10 +116,10 @@ automation-exercise-tests
         └── resources
             ├── META-INF/services/...Extension # registers console progress and the ReportPortal agent (QuietFixturesReportPortalExtension)
             ├── allure.properties             # writes Allure results to target/allure-results
-            ├── files/contact-us-attachment.txt # file uploaded by the Contact Us test (TC-06)
             ├── features
             │   ├── account.feature           # hybrid: account changed through the API, login in the UI
             │   └── login.feature             # login with valid and invalid credentials
+            ├── files/contact-us-attachment.txt # file uploaded by the Contact Us test (TC-06)
             ├── junit-platform.properties     # turns on JUnit extension auto-detection
             ├── reportportal.properties       # ReportPortal endpoint, project, launch; off by default
             └── simplelogger.properties       # SLF4J: show only warnings and errors
@@ -216,7 +216,7 @@ block.ads=true
 
 `reruns` (Maven property, default `0`) runs a failed test again, e.g. `./mvnw -B test -Dreruns=1`. A test that passes on a rerun is reported as **flaky** (Surefire, JUnit in Jenkins and Allure all show it), so a short outage of the site does not hide a real problem. Automation Exercise is a shared demo site and sometimes answers HTTP 503 or "This website is under heavy load (queue full)"; Jenkins reruns once by default. Locally reruns are off, so a failing test fails straight away while you work on it.
 
-`grid.url` sends UI tests to Selenium Grid (see *Local Tools (Docker)*), e.g. `./mvnw -B test -Dgrid.url=http://localhost:4444 -Dbrowser=firefox`. Grid browsers ignore `remote`: they always have a 1920×1080 screen, which you can watch live with noVNC.
+`grid.url` sends UI tests to Selenium Grid (see *Local Tools (Docker)*), e.g. `./mvnw -B test -Dgrid.url=http://localhost:4444 -Dbrowser=firefox`. Grid browsers ignore `remote`: they always have a 1920×1080 screen, which you can watch live with noVNC. A file that a test uploads (e.g. the Contact Us attachment in TC-06) is copied from this machine to the Grid node (`LocalFileDetector`), so uploads work there too.
 
 Every test prints a line to the console when it starts and when it ends, with its ID, name and time. A failed test also prints the error and the line in the test code where it failed:
 
