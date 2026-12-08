@@ -7,7 +7,7 @@ import org.openqa.selenium.WebDriver;
 
 public class ProductsPage extends BasePage {
 
-  private final By productsLink = By.cssSelector("a[href='/products']");
+  private final By productsLink = By.cssSelector(".shop-menu a[href='/products']");
 
   private final By pageTitle = By.cssSelector(".features_items h2.title");
 

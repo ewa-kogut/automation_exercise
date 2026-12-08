@@ -1,12 +1,12 @@
 package com.qa.automation.bdd;
 
-import java.util.UUID;
+import com.qa.automation.testdata.TestAccountData;
 
 /** Account data of one scenario; Cucumber passes the same instance to every step class. */
 public class TestContext {
-  private final String email = "test-" + UUID.randomUUID() + "@example.com";
-  private final String password = "Password123!";
-  private String accountName = "Test User";
+  private final String email = TestAccountData.uniqueEmail();
+  private final String password = TestAccountData.PASSWORD;
+  private String accountName = TestAccountData.NAME;
   private boolean accountCreated;
 
   public String getEmail() {

@@ -1,17 +1,28 @@
-package com.qa.automation.api;
+package com.qa.automation.testdata;
 
 import static java.util.Map.entry;
 
 import java.util.Map;
+import java.util.UUID;
 
 /**
- * Form data for {@code POST /createAccount} and {@code PUT /updateAccount}. The address matches
- * {@code SignupPage.ADDRESS_DETAILS}, so UI tests can check it on the checkout page.
+ * Data for the accounts that tests create and delete, shared by the API, UI and Cucumber tests.
+ * The address in {@link #accountData} matches {@code SignupPage.ADDRESS_DETAILS}, so UI tests can
+ * check it on the checkout page.
  */
 public final class TestAccountData {
 
+  public static final String NAME = "Test User";
+  public static final String PASSWORD = "Test-password-1";
+
   private TestAccountData() {}
 
+  /** A new address for every call, so each test works on its own account. */
+  public static String uniqueEmail() {
+    return "test-" + UUID.randomUUID() + "@example.com";
+  }
+
+  /** Form data for {@code POST /createAccount} and {@code PUT /updateAccount}. */
   public static Map<String, String> accountData(String name, String email, String password) {
     return Map.ofEntries(
         entry("name", name),

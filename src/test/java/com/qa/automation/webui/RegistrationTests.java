@@ -1,12 +1,14 @@
 package com.qa.automation.webui;
 
+import static com.qa.automation.testdata.TestAccountData.NAME;
+import static com.qa.automation.testdata.TestAccountData.PASSWORD;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.qa.automation.api.TestAccountCleanup;
 import com.qa.automation.pages.HomePage;
 import com.qa.automation.pages.LoginPage;
 import com.qa.automation.pages.SignupPage;
-import java.util.UUID;
+import com.qa.automation.testdata.TestAccountData;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -14,10 +16,7 @@ import org.junit.jupiter.api.Test;
 
 public class RegistrationTests extends WebTestBase {
 
-  private static final String NAME = "Test User";
-  private static final String PASSWORD = "Test-password-1";
-
-  private final String email = "test-" + UUID.randomUUID() + "@example.com";
+  private final String email = TestAccountData.uniqueEmail();
 
   /** The test deletes the account itself, so this only matters when it fails before that step. */
   @AfterEach

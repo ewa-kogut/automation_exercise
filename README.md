@@ -13,7 +13,7 @@ UI and API test automation framework for [Automation Exercise](https://automatio
 | Test execution | Maven Surefire | 3.5.2 |
 | UI automation | Selenium WebDriver | 4.52.0 |
 | API automation | REST Assured | 5.5.6 |
-| Test runner | JUnit 5 (Jupiter) | 5.14.5 |
+| Test runner | JUnit 5 (Jupiter, Platform Suite) | 5.14.5 |
 | BDD | Cucumber (cucumber-java, cucumber-picocontainer, cucumber-junit-platform-engine) | 7.34.9 |
 | Assertions | AssertJ | 3.26.3 |
 | Retrying API cleanup | Awaitility | 4.3.0 |
@@ -67,20 +67,21 @@ automation-exercise-tests
     │   │   │   ├── Config.java               # layered configuration loader
     │   │   │   └── Timeouts.java             # SHORT / MEDIUM / LONG wait durations
     │   │   ├── driver
-    │   │   │   ├── DriverFactory.java        # creates Chrome, Edge, Firefox or mobile Chrome, locally or on Grid; blocks ads
+    │   │   │   ├── DriverFactory.java        # creates Chrome, Edge, Firefox or mobile Chrome, locally or on Grid; blocks ads; sends uploaded files to Grid
     │   │   │   └── DriverManager.java        # holds the current test's WebDriver
     │   │   ├── extensions
     │   │   │   ├── ConsoleProgressExtension.java # prints each test's start, result, time and error to the console
     │   │   │   ├── QuietFixturesReportPortalExtension.java # ReportPortal agent that hides passed setUp()/tearDown() from launches
     │   │   │   └── ScreenshotOnFailureExtension.java # on UI failure: screenshot + HTML to target/screenshots, Allure, ReportPortal; page title or "SITE OVERLOADED" in the console
     │   │   └── pages
-    │   │       ├── BasePage.java             # explicit-wait helpers: click, type, getText, isVisible, isNotVisible, isEitherVisible, countVisible
-    │   │       ├── HomePage.java
+    │   │       ├── BasePage.java             # explicit-wait helpers: click, type, getText, isVisible, isNotVisible, isEitherVisible, countVisible, acceptAlert
+    │   │       ├── HomePage.java             # home page check, "Logged in as", logout, delete account
+    │   │       ├── ContactUsPage.java        # Contact Us form: fields, attachment, submit with confirm dialog, success message
     │   │       ├── LoginPage.java
     │   │       ├── SignupPage.java           # account details form, "Account Created!", "Account Deleted!"
     │   │       ├── ProductsPage.java         # All Products page: title, list, first product, search, add to cart
     │   │       ├── ProductDetailsPage.java   # product name, category, price, availability, condition, brand
-    │   │       ├── CartPage.java             # cart table: names, prices, quantities, totals, product count
+    │   │       ├── CartPage.java             # cart table: names, prices, quantities, totals, product count, removing a product
     │   │       ├── CheckoutPage.java         # addresses, order review, comment, place order
     │   │       └── PaymentPage.java          # payment form and the "Order Placed!" page
     │   └── resources
@@ -94,18 +95,20 @@ automation-exercise-tests
         │   │   ├── ProductsApiTests.java     # productsList: GET, POST not supported; searchProduct: match, missing param
         │   │   ├── BrandsApiTests.java       # brandsList: GET list, PUT not supported
         │   │   ├── LoginApiTests.java        # verifyLogin: valid, invalid, missing params, DELETE
-        │   │   ├── TestAccountCleanup.java   # deletes accounts that tests created, also used by UI tests and Cucumber steps
-        │   │   └── TestAccountData.java      # account form data for the API, also used by UI tests and Cucumber steps
+        │   │   └── TestAccountCleanup.java   # deletes accounts that tests created, also used by UI tests and Cucumber steps
         │   ├── bdd                           # Cucumber: step definitions, hooks and the runner
         │   │   ├── AccountSteps.java         # creates, updates and deletes the scenario's account through the API; cleanup hook
         │   │   ├── LoginSteps.java           # login steps for login.feature and account.feature
         │   │   ├── RunCucumberTests.java     # JUnit Platform suite that runs the .feature files
         │   │   ├── TestContext.java          # one scenario's account data, shared by the step classes (PicoContainer)
         │   │   └── WebHooks.java             # fresh browser before each scenario, screenshot on failure, quit after
+        │   ├── testdata
+        │   │   └── TestAccountData.java      # test account name, password, unique email and API form data, shared by all tests
         │   └── webui
         │       ├── WebTestBase.java          # driver setup/teardown, opens app, accepts cookies
         │       ├── CartTests.java            # adding products to the cart
         │       ├── CheckoutTests.java        # end-to-end purchase: registering during checkout, hybrid API + UI
+        │       ├── ContactUsTests.java       # Contact Us form with an attachment
         │       ├── LoginTests.java
         │       ├── ProductsTests.java        # product list, product details, search
         │       ├── RegistrationTests.java    # registering a new user and deleting the account
@@ -116,6 +119,7 @@ automation-exercise-tests
             ├── features
             │   ├── account.feature           # hybrid: account changed through the API, login in the UI
             │   └── login.feature             # login with valid and invalid credentials
+            ├── files/contact-us-attachment.txt # file uploaded by the Contact Us test (TC-06)
             ├── junit-platform.properties     # turns on JUnit extension auto-detection
             ├── reportportal.properties       # ReportPortal endpoint, project, launch; off by default
             └── simplelogger.properties       # SLF4J: show only warnings and errors
@@ -132,6 +136,7 @@ Each test has a unique ID, a JUnit `@Tag` that matches the scenario number on th
 | `TC-03` | UI | `LoginTests` | Invalid credentials show "Your email or password is incorrect!" – unknown email, wrong password, both (parameterised) | Implemented |
 | `TC-04` | UI | `LoginTests` | Logout returns to the login page and hides "Logged in as" | Implemented |
 | `TC-05` | UI | `LoginTests` | Signing up with an existing email shows "Email Address already exist!" | Implemented |
+| `TC-06` | UI | `ContactUsTests` | Contact Us form with name, email, subject, message and an attachment shows the success message; *Home* returns to the home page | Implemented |
 | `TC-08` | UI | `ProductsTests` | All Products page shows the list; the first product's page shows its name, category, price, availability, condition and brand | Implemented |
 | `TC-09` | UI | `ProductsTests` | Searching shows "Searched Products", and every result's name contains the search term | Implemented |
 | `TC-10` | UI | `SubscriptionTests` | Subscribing from the home page footer shows the success message | Implemented |
@@ -140,6 +145,7 @@ Each test has a unique ID, a JUnit `@Tag` that matches the scenario number on th
 | `TC-13` | UI | `CartTests` | Product quantity in the cart | Planned (skipped) |
 | `TC-14` | UI | `CheckoutTests` | End-to-end purchase: a guest fills the cart, registers during checkout, reviews the address and order, pays and sees the confirmation | Implemented |
 | `TC-16` | Hybrid (API + UI) | `CheckoutTests` | Account created through the API; the user logs in, orders and deletes the account in the UI, and the API no longer finds it | Implemented |
+| `TC-17` | UI | `CartTests` | Removing one of two products from the cart leaves only the other one | Implemented |
 | `TC-27` | UI | `ProductsTests` | Negative case, not on the site's list: searching for an unknown term shows "Searched Products" and no products | Implemented |
 | `API-01` | API | `ProductsApiTests` | `GET /api/productsList` returns HTTP 200, `responseCode` 200 and a non-empty product list | Implemented |
 | `API-02` | API | `ProductsApiTests` | `POST /api/productsList` – method not supported (`405`) | Implemented |
@@ -210,7 +216,7 @@ block.ads=true
 
 `reruns` (Maven property, default `0`) runs a failed test again, e.g. `./mvnw -B test -Dreruns=1`. A test that passes on a rerun is reported as **flaky** (Surefire, JUnit in Jenkins and Allure all show it), so a short outage of the site does not hide a real problem. Automation Exercise is a shared demo site and sometimes answers HTTP 503 or "This website is under heavy load (queue full)"; Jenkins reruns once by default. Locally reruns are off, so a failing test fails straight away while you work on it.
 
-`grid.url` sends UI tests to Selenium Grid (see *Local Tools (Docker)*), e.g. `./mvnw -B test -Dgrid.url=http://localhost:4444 -Dbrowser=firefox`. Grid browsers ignore `remote`: they always have a 1920×1080 screen, which you can watch live with noVNC.
+`grid.url` sends UI tests to Selenium Grid (see *Local Tools (Docker)*), e.g. `./mvnw -B test -Dgrid.url=http://localhost:4444 -Dbrowser=firefox`. Grid browsers ignore `remote`: they always have a 1920×1080 screen, which you can watch live with noVNC. A file that a test uploads (e.g. the Contact Us attachment in TC-06) is copied from this machine to the Grid node (`LocalFileDetector`), so uploads work there too.
 
 Every test prints a line to the console when it starts and when it ends, with its ID, name and time. A failed test also prints the error and the line in the test code where it failed:
 
@@ -497,7 +503,8 @@ The link in the description is clickable when *Manage Jenkins → Security → M
 - [x] UI: successful login
 - [x] UI: login with invalid credentials (parameterised) and logout
 - [x] UI: product list, product details and product search
-- [x] UI: adding products to the cart
+- [x] UI: adding products to the cart and removing them
+- [x] UI: Contact Us form with a file upload
 - [x] UI: end-to-end checkout, registering during checkout
 - [x] Hybrid: account created through the API, login and order in the UI, deletion checked through the API
 - [x] UI: subscription from the home and cart pages

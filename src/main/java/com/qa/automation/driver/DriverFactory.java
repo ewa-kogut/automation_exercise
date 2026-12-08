@@ -19,6 +19,7 @@ import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.remote.AbstractDriverOptions;
+import org.openqa.selenium.remote.LocalFileDetector;
 import org.openqa.selenium.remote.RemoteWebDriver;
 
 /**
@@ -84,7 +85,10 @@ public final class DriverFactory {
     }
 
     if (grid) {
-      return new RemoteWebDriver(toUrl(gridUrl.trim()), options);
+      RemoteWebDriver driver = new RemoteWebDriver(toUrl(gridUrl.trim()), options);
+      // Sends files typed into <input type="file"> to the Grid node, which cannot see this disk.
+      driver.setFileDetector(new LocalFileDetector());
+      return driver;
     }
     return switch (options) {
       case ChromeOptions chrome -> new ChromeDriver(chrome);

@@ -26,6 +26,7 @@ Every case says where the automated test differs from the scenario on the site, 
 | [TC-03](#tc-03-login-with-incorrect-email-and-password) | Login with incorrect email and password | UI | `LoginTests#shouldShowErrorForInvalidCredentials` |
 | [TC-04](#tc-04-logout) | Logout | UI | `LoginTests#shouldLogoutSuccessfully` |
 | [TC-05](#tc-05-register-user-with-existing-email) | Register user with existing email | UI | `LoginTests#shouldShowErrorForSignupWithExistingEmail` |
+| [TC-06](#tc-06-contact-us-form) | Contact Us form | UI | `ContactUsTests#shouldSubmitContactUsForm` |
 | [TC-08](#tc-08-all-products-and-product-details) | All products and product details | UI | `ProductsTests#shouldShowProductListAndProductDetails` |
 | [TC-09](#tc-09-search-product) | Search product | UI | `ProductsTests#shouldShowMatchingProductsAfterSearch` |
 | [TC-10](#tc-10-subscription-on-the-home-page) | Subscription on the home page | UI | `SubscriptionTests#shouldSubscribeFromHomePage` |
@@ -34,6 +35,7 @@ Every case says where the automated test differs from the scenario on the site, 
 | [TC-13](#tc-13-product-quantity-in-cart) | Product quantity in cart (planned, skipped) | UI | `CartTests#shouldKeepChosenQuantityInCart` |
 | [TC-14](#tc-14-place-order-register-while-checkout) | Place order: register while checkout | UI | `CheckoutTests#shouldPlaceOrderWhenRegisteringDuringCheckout` |
 | [TC-16](#tc-16-place-order-login-before-checkout) | Place order: login before checkout | Hybrid (API + UI) | `CheckoutTests#shouldPlaceOrderWhenLoggedInBeforeCheckout` |
+| [TC-17](#tc-17-remove-products-from-cart) | Remove products from cart | UI | `CartTests#shouldRemoveProductFromCart` |
 | [TC-27](#tc-27-search-with-no-results) | Search with no results | UI | `ProductsTests#shouldShowNoProductsForUnknownSearchTerm` |
 | [API-01](#api-01-get-all-products-list) | Get all products list | API | `ProductsApiTests#shouldReturnProductsSuccessfully` |
 | [API-02](#api-02-post-to-all-products-list) | POST to all products list | API | `ProductsApiTests#shouldRejectPostToProductsList` |
@@ -132,6 +134,24 @@ checks the URL and that the "Logged in as" text has disappeared.
 **Differs from the site:** the site's check "home page is visible" is not a separate assertion: the
 test fails anyway if the link is missing. The site checks that "New User Signup!" is visible, and
 the test checks that the form's heading is visible, whatever its text.
+
+### TC-06 Contact Us form
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | Open the home page. | The home page is visible (its carousel, `#slider`). |
+| 2 | Click *Contact us*. | The title is "Get In Touch" (any case). |
+| 3 | Enter a name, a random email, a subject and a message, and attach `files/contact-us-attachment.txt` from the test resources. | – |
+| 4 | Click *Submit*, then *OK* in the browser dialog. | "Success! Your details have been submitted successfully." is shown. |
+| 5 | Click *Home*. | The home page is visible. |
+
+**Differs from the site:** none in the steps. The title and the success message are read during the
+steps and asserted at the end, because the page changes after each of them.
+
+**What this proves:** on the site, the message comes only from JavaScript in the browser: after *OK*
+the script shows it and stops the form, so nothing is sent and the file is not uploaded. The test
+checks the page's behaviour, and no cleanup is needed. On Selenium Grid the driver uses
+`LocalFileDetector`, so the file is copied to the Grid node.
 
 ### TC-08 All products and product details
 
@@ -267,6 +287,22 @@ creates a new account with a random email, so the shared test account is never c
   for a moment, so the test checks the "Order Placed!" page instead (as in TC-14).
 - The site's final click on *Continue* is left out, and "home page is visible" and "cart page is
   displayed" are not separate assertions: the test fails anyway if those pages do not open.
+
+### TC-17 Remove products from cart
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | Open the home page. | The home page is visible. |
+| 2 | Click *Products*, add products 1 and 2 (*Continue Shopping* after each), then click *Cart*. | Precondition: both products are in the cart, in the order added. |
+| 3 | Click the *X* in the row of product 1. | The row disappears without a page reload. |
+| 4 | Read the cart. | Only product 2 is left. |
+
+**Differs from the site:** the site says "add products to cart" and "a particular product". The test
+adds two products, so it can also check that removing one leaves the other. As in TC-12, it adds them
+on the *Products* page and selects them by `data-product-id`.
+
+**API:** the site's API has no cart endpoints, and the cart belongs to the browser session, so the
+cart cannot be prepared through the API.
 
 ### TC-27 Search with no results
 

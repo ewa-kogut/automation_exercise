@@ -3,8 +3,8 @@ package com.qa.automation.bdd;
 import static com.qa.automation.api.ApiAssertions.assertApiResponse;
 
 import com.qa.automation.api.TestAccountCleanup;
-import com.qa.automation.api.TestAccountData;
 import com.qa.automation.api.clients.AccountApiClient;
+import com.qa.automation.testdata.TestAccountData;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 

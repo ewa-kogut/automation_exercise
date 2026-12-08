@@ -1,9 +1,10 @@
 package com.qa.automation.webui;
 
+import static com.qa.automation.testdata.TestAccountData.NAME;
+import static com.qa.automation.testdata.TestAccountData.PASSWORD;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.qa.automation.api.TestAccountCleanup;
-import com.qa.automation.api.TestAccountData;
 import com.qa.automation.api.clients.AccountApiClient;
 import com.qa.automation.pages.CartPage;
 import com.qa.automation.pages.CheckoutPage;
@@ -12,10 +13,10 @@ import com.qa.automation.pages.LoginPage;
 import com.qa.automation.pages.PaymentPage;
 import com.qa.automation.pages.ProductsPage;
 import com.qa.automation.pages.SignupPage;
+import com.qa.automation.testdata.TestAccountData;
 import io.restassured.path.json.JsonPath;
 import io.restassured.response.Response;
 import java.util.List;
-import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
@@ -25,10 +26,8 @@ public class CheckoutTests extends WebTestBase {
 
   private static final String FIRST_PRODUCT_ID = "1";
   private static final String SECOND_PRODUCT_ID = "2";
-  private static final String NAME = "Test User";
-  private static final String PASSWORD = "Test-password-1";
 
-  private final String email = "test-" + UUID.randomUUID() + "@example.com";
+  private final String email = TestAccountData.uniqueEmail();
 
   /** The test deletes the account itself, so this only matters when it fails before that step. */
   @AfterEach

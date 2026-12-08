@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.qa.automation.pages.HomePage;
 import com.qa.automation.pages.LoginPage;
+import com.qa.automation.testdata.TestAccountData;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -90,7 +91,7 @@ public class LoginTests extends WebTestBase {
         .isTrue();
 
     // Act
-    loginPage.signup("Test User", validEmail());
+    loginPage.signup(TestAccountData.NAME, validEmail());
 
     // Assert
     assertThat(loginPage.getSignupErrorMessage()).isEqualTo("Email Address already exist!");

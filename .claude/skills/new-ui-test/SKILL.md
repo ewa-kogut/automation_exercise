@@ -45,8 +45,8 @@ Automate scenario `TC-$ARGUMENTS` from https://automationexercise.com/test_cases
   in a variable during `// Act` and assert it later. Checks of preconditions go in `// Arrange`, with
   `.as("Precondition: ...")`.
 - Boolean checks get an `.as(...)` description.
-- **Test data:** generate a new email for each run (`"test-" + UUID.randomUUID() + "@example.com"`) and
-  use a fixed fake password. Never use the real test account (`test.user.*`) for a test that changes
+- **Test data:** generate a new email for each run (`TestAccountData.uniqueEmail()`) and
+  the fake password `TestAccountData.PASSWORD`. Never use the real test account (`test.user.*`) for a test that changes
   data, and never pass real credentials as test parameters.
 - **Cleanup:** if the test creates an account, add an `@AfterEach` that calls
   `TestAccountCleanup.deleteAccount(email, PASSWORD)`, so a failed run leaves nothing behind.
