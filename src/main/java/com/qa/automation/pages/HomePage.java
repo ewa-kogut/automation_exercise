@@ -8,11 +8,11 @@ public class HomePage extends BasePage {
 
   private final By slider = By.id("slider");
 
-  private final By loggedInUser = By.xpath("//a[contains(text(), 'Logged in as')]");
+  private final By loggedInUser = By.xpath("//a[contains(normalize-space(), 'Logged in as')]");
 
-  private final By logoutLink = By.cssSelector("a[href='/logout']");
+  private final By logoutLink = By.cssSelector(".shop-menu a[href='/logout']");
 
-  private final By deleteAccountLink = By.cssSelector("a[href='/delete_account']");
+  private final By deleteAccountLink = By.cssSelector(".shop-menu a[href='/delete_account']");
 
   public HomePage(WebDriver driver) {
     super(driver);

@@ -28,7 +28,7 @@ public class ContactUsPage extends BasePage {
 
   private final By successMessage = By.cssSelector(".contact-form .status");
 
-  private final By homeButton = By.cssSelector("#form-section a.btn-success");
+  private final By homeButton = By.cssSelector("#form-section a[href='/']");
 
   public ContactUsPage(WebDriver driver) {
     super(driver);

@@ -12,7 +12,12 @@ public class CheckoutPage extends BasePage {
 
   private final By productNames = By.cssSelector("#cart_info .cart_description h4 a");
 
-  private final By totalAmount = By.cssSelector("#cart_info tr:last-child .cart_total_price");
+  // The total row has no id or class, and product rows share the price class, so the row is found
+  // by its "Total Amount" label rather than by being the last one.
+  private final By totalAmount =
+      By.xpath(
+          "//*[@id='cart_info']//tr[.//b[normalize-space()='Total Amount']]"
+              + "//*[contains(@class, 'cart_total_price')]");
 
   private final By commentInput = By.cssSelector("textarea[name='message']");
 

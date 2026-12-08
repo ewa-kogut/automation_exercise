@@ -8,7 +8,7 @@ import org.openqa.selenium.WebDriver;
 
 public class LoginPage extends BasePage {
 
-  private final By loginLink = By.cssSelector("a[href='/login']");
+  private final By loginLink = By.cssSelector(".shop-menu a[href='/login']");
 
   private final By loginFormHeader = By.cssSelector(".login-form h2");
 
