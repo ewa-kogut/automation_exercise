@@ -7,18 +7,28 @@ public class ProductDetailsPage extends BasePage {
 
   private final By name = By.cssSelector(".product-information h2");
 
-  private final By category = By.cssSelector(".product-information > p:nth-of-type(1)");
+  // The page has no data-qa or id attributes here, so the fields are found by their label text
+  // rather than by position: a paragraph added or moved on the page cannot shift them.
+  private final By category = byLabel("Category:");
 
-  private final By price = By.cssSelector(".product-information span span");
+  private final By price = By.cssSelector(".product-information > span > span");
 
-  private final By availability = By.cssSelector(".product-information > p:nth-of-type(2)");
+  private final By availability = byLabel("Availability:");
 
-  private final By condition = By.cssSelector(".product-information > p:nth-of-type(3)");
+  private final By condition = byLabel("Condition:");
 
-  private final By brand = By.cssSelector(".product-information > p:nth-of-type(4)");
+  private final By brand = byLabel("Brand:");
 
   public ProductDetailsPage(WebDriver driver) {
     super(driver);
+  }
+
+  /** The paragraph in the product information box whose text starts with the given label. */
+  private static By byLabel(String label) {
+    return By.xpath(
+        "//div[contains(@class, 'product-information')]/p[starts-with(normalize-space(), '"
+            + label
+            + "')]");
   }
 
   public String getName() {
