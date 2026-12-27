@@ -14,6 +14,17 @@ public class HomePage extends BasePage {
 
   private final By deleteAccountLink = By.cssSelector(".shop-menu a[href='/delete_account']");
 
+  private final By recommendedItemsTitle = By.cssSelector(".recommended_items h2.title");
+
+  private final By recommendedCarousel = By.id("recommended-item-carousel");
+
+  // The carousel shows one slide (".item.active") at a time and changes it every few seconds.
+  private final By shownRecommendedName =
+      By.cssSelector("#recommended-item-carousel .item.active .productinfo p");
+
+  private final By shownRecommendedAddToCart =
+      By.cssSelector("#recommended-item-carousel .item.active .add-to-cart");
+
   public HomePage(WebDriver driver) {
     super(driver);
   }
@@ -41,5 +52,26 @@ public class HomePage extends BasePage {
 
   public void deleteAccount() {
     click(deleteAccountLink);
+  }
+
+  /** Hovering scrolls the carousel at the bottom of the page into view. */
+  public boolean isRecommendedItemsVisible() {
+    hover(recommendedCarousel);
+    return isVisible(recommendedItemsTitle, Timeouts.MEDIUM);
+  }
+
+  public String getRecommendedItemsTitle() {
+    return getText(recommendedItemsTitle);
+  }
+
+  /**
+   * Adds the first product of the slide that is shown and returns its name. The mouse stays on the
+   * carousel, which pauses it, so the slide cannot change between reading the name and clicking.
+   */
+  public String addShownRecommendedProductToCart() {
+    hover(recommendedCarousel);
+    String name = getText(shownRecommendedName);
+    click(shownRecommendedAddToCart);
+    return name;
   }
 }

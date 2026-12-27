@@ -2,6 +2,7 @@ package com.qa.automation.webui;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.qa.automation.components.CartModal;
 import com.qa.automation.pages.CartPage;
 import com.qa.automation.pages.HomePage;
 import com.qa.automation.pages.ProductsPage;
@@ -70,6 +71,28 @@ public class CartTests extends WebTestBase {
         .as("Row of the removed product should disappear")
         .isTrue();
     assertThat(cartPage.getProductNames()).containsExactly(secondName);
+  }
+
+  @Test
+  @Tag("TC-22")
+  @DisplayName("Should add a product from Recommended Items to the cart")
+  void shouldAddRecommendedProductToCart() {
+    // Arrange – WebTestBase has opened the home page
+    HomePage homePage = new HomePage(driver);
+    CartModal cartModal = new CartModal(driver);
+    CartPage cartPage = new CartPage(driver);
+    assertThat(homePage.isRecommendedItemsVisible())
+        .as("Precondition: 'Recommended Items' are visible at the bottom of the page")
+        .isTrue();
+    assertThat(homePage.getRecommendedItemsTitle()).isEqualToIgnoringCase("Recommended Items");
+
+    // Act
+    String productName = homePage.addShownRecommendedProductToCart();
+    cartModal.viewCart();
+
+    // Assert
+    assertThat(driver.getCurrentUrl()).endsWith("/view_cart");
+    assertThat(cartPage.getProductNames()).containsExactly(productName);
   }
 
   @Test

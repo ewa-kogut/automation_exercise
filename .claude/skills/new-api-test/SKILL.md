@@ -76,12 +76,18 @@ that are easy to skip.
 - `docs/test-cases.md`: a row in *Summary*, in ID order, and a section with a table of request and
   expected result, cleanup, and every difference from the site's description with its reason.
 
-## 7. Report
+## 7. Check docs and secrets
+
+1. Run `/check-readme fix`. It fills the gaps that step 6 left, e.g. a tree entry or a roadmap item.
+2. Run `/check-secrets`. If it finds anything, stop and tell the user before the report.
+
+## 8. Report
 
 Tell the user:
 - the scenario, the request and the test method;
 - the real response compared with the site's description;
 - the result of each run, including site outages;
-- the changed files.
+- the changed files;
+- the results of `/check-readme fix` and `/check-secrets`.
 
 Never commit, push or switch branches. The user does that.
