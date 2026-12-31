@@ -6,9 +6,16 @@
 
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- Parent of all modules: library versions and test run settings shared by them -->
     <groupId>com.qa</groupId>
-    <artifactId>automation-exercise-tests</artifactId>
+    <artifactId>automation-parent</artifactId>
     <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>core-libraries</module>
+        <module>shop-tests</module>
+    </modules>
 
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
@@ -24,6 +31,9 @@
         <reportportal.junit5.version>5.5.8</reportportal.junit5.version>
         <!-- Cucumber 8.x targets JUnit 6; stay on 7.x while the project uses JUnit 5 -->
         <cucumber.version>7.34.9</cucumber.version>
+        <assertj.version>3.26.3</assertj.version>
+        <awaitility.version>4.3.0</awaitility.version>
+        <slf4j.version>2.0.7</slf4j.version>
 
         <!-- How many tests run at the same time; override with -Dthreads=4 -->
         <threads>1</threads>
@@ -55,100 +65,47 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+
+            <!-- Modules of this project -->
+            <dependency>
+                <groupId>com.qa</groupId>
+                <artifactId>core-libraries</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <!-- Libraries -->
+            <dependency>
+                <groupId>org.seleniumhq.selenium</groupId>
+                <artifactId>selenium-java</artifactId>
+                <version>${selenium.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.rest-assured</groupId>
+                <artifactId>rest-assured</artifactId>
+                <version>${rest.assured.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.epam.reportportal</groupId>
+                <artifactId>agent-java-junit5</artifactId>
+                <version>${reportportal.junit5.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-simple</artifactId>
+                <version>${slf4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.assertj</groupId>
+                <artifactId>assertj-core</artifactId>
+                <version>${assertj.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.awaitility</groupId>
+                <artifactId>awaitility</artifactId>
+                <version>${awaitility.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
-
-    <dependencies>
-
-        <!-- Selenium -->
-        <dependency>
-            <groupId>org.seleniumhq.selenium</groupId>
-            <artifactId>selenium-java</artifactId>
-            <version>${selenium.version}</version>
-        </dependency>
-
-        <!-- JUnit 5 -->
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- JUnit API on the main classpath for framework extensions (com.qa.automation.extensions) -->
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter-api</artifactId>
-        </dependency>
-
-        <!-- REST Assured -->
-        <dependency>
-            <groupId>io.rest-assured</groupId>
-            <artifactId>rest-assured</artifactId>
-            <version>${rest.assured.version}</version>
-        </dependency>
-
-        <!-- Allure: JUnit 5 results, plus attachments and REST Assured logging used in src/main -->
-        <dependency>
-            <groupId>io.qameta.allure</groupId>
-            <artifactId>allure-jupiter</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.qameta.allure</groupId>
-            <artifactId>allure-rest-assured</artifactId>
-        </dependency>
-
-        <!-- ReportPortal: JUnit 5 agent, plus ReportPortal.emitLog used by the screenshot extension -->
-        <dependency>
-            <groupId>com.epam.reportportal</groupId>
-            <artifactId>agent-java-junit5</artifactId>
-            <version>${reportportal.junit5.version}</version>
-        </dependency>
-        <!-- Prints ReportPortal agent warnings and errors (level set in simplelogger.properties) -->
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-simple</artifactId>
-            <version>2.0.7</version>
-            <scope>test</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.assertj</groupId>
-            <artifactId>assertj-core</artifactId>
-            <version>3.26.3</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- Awaitility: repeats a request until it succeeds, used for API test cleanup -->
-        <dependency>
-            <groupId>org.awaitility</groupId>
-            <artifactId>awaitility</artifactId>
-            <version>4.3.0</version>
-            <scope>test</scope>
-        </dependency>
-        <!-- Cucumber: Gherkin scenarios (.feature files) run on the JUnit Platform -->
-        <dependency>
-            <groupId>io.cucumber</groupId>
-            <artifactId>cucumber-java</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.cucumber</groupId>
-            <artifactId>cucumber-picocontainer</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.cucumber</groupId>
-            <artifactId>cucumber-junit-platform-engine</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <!-- @Suite runner class that tells Surefire where the .feature files are -->
-        <dependency>
-            <groupId>org.junit.platform</groupId>
-            <artifactId>junit-platform-suite</artifactId>
-            <scope>test</scope>
-        </dependency>
-
-    </dependencies>
 
     <build>
         <plugins>
