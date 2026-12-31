@@ -9,8 +9,12 @@ The most important rules, in short:
 
 - UI (Selenium 4) and API (REST Assured 5) tests for https://automationexercise.com.
 - Java 21, Maven Wrapper (`./mvnw`, Maven is not installed globally), JUnit 5, AssertJ, Awaitility.
-- Page objects in `src/main/java/com/qa/automation/pages/`, API clients in `api/clients/`, tests in
-  `src/test/java/com/qa/automation/webui/` and `api/`.
+- Two Maven modules: `core-libraries` (`com.qa.core`, reusable framework: `BasePage`,
+  `BaseApiClient`, `Config`, drivers, JUnit extensions) and `shop-tests` (`com.qa.automation`,
+  everything about this site). Core never depends on the shop: no site URLs, locators or texts.
+- In `shop-tests`: page objects in `src/main/java/com/qa/automation/pages/`, API clients in
+  `api/clients/`, tests in `src/test/java/com/qa/automation/webui/` and `api/`. Cucumber steps in
+  `bdd/`, `.feature` files in `src/test/resources/features/`.
 
 ## Code style
 
@@ -20,7 +24,8 @@ The most important rules, in short:
 ## Tests
 
 - Every test has `// Arrange`, `// Act` and `// Assert` sections, a `@DisplayName` and a unique
-  `@Tag` ID: `TC-xx` for UI, `API-xx` for API.
+  `@Tag` ID: `TC-xx` for UI, `API-xx` for API. Cucumber scenarios carry a `@BDD-xx` tag instead; the
+  scenario name and Given/When/Then replace `@DisplayName` and Arrange/Act/Assert.
 - Use AssertJ `assertThat` with `.as(...)` descriptions for boolean checks.
 - Tests are independent. Each UI test gets a fresh browser from `WebTestBase`.
 - Only classes that contain tests end with `Tests`.

@@ -1,0 +1,2 @@
+com.qa.core.extensions.ConsoleProgressExtension
+com.qa.core.extensions.QuietFixturesReportPortalExtension

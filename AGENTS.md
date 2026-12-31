@@ -19,25 +19,43 @@ Use the Maven Wrapper. Maven is not installed globally.
 | One class or method | `./mvnw -B test -Dtest=LoginTests` / `-Dtest=LoginTests#shouldLogoutSuccessfully` |
 | API tests only | `./mvnw -B test -Dtest="com.qa.automation.api.**"` |
 | Tests by ID | `./mvnw -B test -Dgroups=TC-02,API-07` |
+| Cucumber scenarios | `./mvnw -B test -Dtest=RunCucumberTests` |
 
 - When the agent runs tests, add `-Dremote=true` so the browser runs headless. Do this for
   every command above and in the skills. Use a visible browser only when the user explicitly
   asks for one.
-- Results are in `target/surefire-reports/`.
-- When a UI test fails, a screenshot and the page HTML are saved to `target/screenshots/`.
+- Results are in `shop-tests/target/surefire-reports/`.
+- When a UI test fails, a screenshot and the page HTML are saved to `shop-tests/target/screenshots/`.
 
 ## Layout
 
+Two Maven modules under one parent `pom.xml`, which holds library versions and Surefire settings.
+
+`core-libraries/` – reusable framework, with nothing specific to the shop:
+- `src/main/java/com/qa/core/`
+  - `api/` – `BaseApiClient`
+  - `config/` – `Config`, `Timeouts`
+  - `driver/` – `DriverFactory`, `DriverManager`
+  - `extensions/` – JUnit extensions: `ScreenshotOnFailureExtension`, `ConsoleProgressExtension`, `QuietFixturesReportPortalExtension`
+  - `pages/` – `BasePage`
+- `src/main/resources/META-INF/services/` – registers the extensions that run for every test
+
+`shop-tests/` – everything about automationexercise.com:
 - `src/main/java/com/qa/automation/`
   - `pages/` – page objects
   - `components/` – reusable page parts
   - `api/clients/` – REST Assured clients
-  - `config/` – `Config`, `Timeouts`
-  - `driver/` – `DriverFactory`, `DriverManager`
-  - `extensions/` – JUnit extensions: `ScreenshotOnFailureExtension`, `ConsoleProgressExtension`, `QuietFixturesReportPortalExtension`
+- `src/main/resources/` – `config.properties`
 - `src/test/java/com/qa/automation/`
   - `webui/` – UI tests and their base class, `WebTestBase`
   - `api/` – API tests, `ApiAssertions`, `TestAccountCleanup`
+  - `bdd/` – Cucumber step definitions, `WebHooks`, `TestContext` and the runner `RunCucumberTests`
+  - `testdata/` – `TestAccountData`: name, password, `uniqueEmail()` and API form data for test accounts
+- `src/test/resources/features/` – Cucumber `.feature` files
+
+`core-libraries` never depends on `shop-tests` and holds nothing about one application: no URLs,
+locators, page texts or test data. A value that differs between applications is a `Config` key, set in
+the project's `config.properties`.
 
 ## Conventions
 
@@ -50,7 +68,8 @@ Use the Maven Wrapper. Maven is not installed globally.
 ### Tests
 - Every test has `// Arrange`, `// Act` and `// Assert` sections. If a section has nothing to do, keep the header with a short note, e.g. `// Arrange – no request data needed`.
 - Every test has a `@DisplayName`.
-- Every test has a unique ID as a JUnit `@Tag`, matching the scenario number on the site: `@Tag("TC-05")` for UI test case 5, `@Tag("API-11")` for API 11. A case that is not on the site gets the next free number after the site's last scenario (TC-26), e.g. `TC-27`, so the site's numbers stay free for their own scenarios. Add the ID to the *Current Test Coverage* table in `README.md` and describe the case in `docs/test-cases.md`. IDs are used by `-Dgroups=...` and the Jenkins `TEST_IDS` parameter.
+- Every test has a unique ID as a JUnit `@Tag`, matching the scenario number on the site: `@Tag("TC-05")` for UI test case 5, `@Tag("API-11")` for API 11. A case that is not on the site gets the next free number after the site's last scenario (TC-26 for UI, API-14 for API), e.g. `TC-27` or `API-15`, so the site's numbers stay free for their own scenarios. Add the ID to the *Current Test Coverage* table in `README.md` and describe the case in `docs/test-cases.md`. IDs are used by `-Dgroups=...` and the Jenkins `TEST_IDS` parameter.
+- Cucumber scenarios have their own numbers, `BDD-nn`, as a Gherkin tag on the scenario (`@BDD-01`). The scenario name stands in for `@DisplayName`, and Given/When/Then for Arrange/Act/Assert.
 - Only classes that contain tests end with `Tests`. Base or helper classes must not use that suffix.
 - `@MethodSource` uses the short method name, never `"pkg.Class#method"`. If the data lives in another class, add a one-line static method in the test class that delegates to it.
 - Use AssertJ (`assertThat`) with `.as(...)` descriptions for boolean checks.
@@ -72,7 +91,7 @@ Use the Maven Wrapper. Maven is not installed globally.
 
 ### Configuration and secrets
 - Read settings with `Config.get` or `Config.getRequired`. Never hard-code URLs or credentials.
-- Credentials (`test.user.email`, `test.user.password`) come from the git-ignored `src/main/resources/config-local.properties`, from environment variables, or from `-D` options. Never read, print or commit their values.
+- Credentials (`test.user.email`, `test.user.password`) come from the git-ignored `shop-tests/src/main/resources/config-local.properties`, from environment variables, or from `-D` options. Never read, print or commit their values.
 - Keep real credentials out of reports: never pass them as test parameters (Allure and ReportPortal save parameter values), and send them with `BaseApiClient.unloggedRequest()` (Allure saves the form data of logged requests).
 
 ## Documentation

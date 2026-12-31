@@ -14,7 +14,7 @@ Run the tests, find out why each failure happens, fix what is broken **in the te
 - Filter from the arguments: `$ARGUMENTS`. If empty, run the whole suite.
 - Command (Git Bash): `./mvnw -B test -Dremote=true` or `./mvnw -B test -Dremote=true -Dtest="<filter>"`.
   Add `-Dsurefire.failIfNoSpecifiedTests=false` when the filter is a package pattern.
-- Read the results from `target/surefire-reports/`:
+- Read the results from `shop-tests/target/surefire-reports/`:
   - `*.txt` – summary per class (`Tests run / Failures / Errors`).
   - `TEST-*.xml` – the failure message and stack trace for each test case.
 - All green → report the counts and stop.
@@ -24,7 +24,7 @@ Run the tests, find out why each failure happens, fix what is broken **in the te
 For every failed test, before touching any code:
 
 1. Read the assertion message and stack trace, then the test and the page object or API client it uses.
-   For a UI failure, open the artifacts in `target/screenshots/` (the console output lists their paths):
+   For a UI failure, open the artifacts in `shop-tests/target/screenshots/` (the console output lists their paths):
    - the `.png` screenshot, viewed with Read, shows what the browser displayed, including ads or overlays;
    - the `.html` page source shows the exact DOM at the moment of failure, so you can grep it for the locator.
 2. Re-run that single test once (`-Dtest=Class#method`). If it passes now, mark it **flaky** and still look for the cause (usually a missing wait).

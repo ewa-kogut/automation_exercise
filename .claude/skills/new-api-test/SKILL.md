@@ -13,7 +13,7 @@ that are easy to skip.
 ## 1. Choose the ID
 
 - The test's tag is `API-<number>`, with two digits: `API-07`, `API-15`.
-- If the argument is a number, search `src/test/java` for `@Tag("API-<number>")`. If the ID already
+- If the argument is a number, search `shop-tests/src/test/java` for `@Tag("API-<number>")`. If the ID already
   exists, stop and tell the user. An ID is never used twice.
 - If the argument describes a case that is not on the site, e.g. a negative case, it gets the next
   free number after the site's last API. Find the highest `API-` number in use and add one.
@@ -35,8 +35,8 @@ that are easy to skip.
 
 ## 3. Write the client method
 
-- One client per resource in `src/main/java/com/qa/automation/api/clients/`, extending
-  `BaseApiClient`. Add a method to an existing client before you create a new class.
+- One client per resource in `shop-tests/src/main/java/com/qa/automation/api/clients/`,
+  extending `BaseApiClient` from `core-libraries`. Add a method to an existing client before you create a new class.
 - Paths are `private static final String` constants. Form data goes in `formParam`.
 - Use `request()`, which logs to Allure. Use `unloggedRequest()` for any request with real
   credentials, because Allure saves the form data.
@@ -44,8 +44,8 @@ that are easy to skip.
 
 ## 4. Write the test
 
-- Put it in the matching `*ApiTests` class in `src/test/java/com/qa/automation/api/`, or create a
-  new one. Tests call client methods only, never `given()` directly.
+- Put it in the matching `*ApiTests` class in `shop-tests/src/test/java/com/qa/automation/api/`,
+  or create a new one. Tests call client methods only, never `given()` directly.
 - Every test has `@Test` (or `@ParameterizedTest`), `@Tag("API-<number>")`, a `@DisplayName` in the
   form `"METHOD /path - what is checked"`, and `// Arrange`, `// Act` and `// Assert` sections.
 - **Assertions:** the API answers HTTP 200 even for errors. Check the HTTP status, `responseCode` and
@@ -55,15 +55,15 @@ that are easy to skip.
 - Boolean checks get an `.as(...)` description.
 - Variations of one scenario (missing parameters, invalid values) are one `@ParameterizedTest`. Its
   `@MethodSource` uses the short method name.
-- **Test data:** generate a new email for each run (`"test-" + UUID.randomUUID() + "@example.com"`)
-  and use a fixed fake password. Never pass real credentials as test parameters.
+- **Test data:** generate a new email for each run (`TestAccountData.uniqueEmail()`)
+  and the fake password `TestAccountData.PASSWORD`. Never pass real credentials as test parameters.
 - **Cleanup:** if the test creates an account, add an `@AfterEach` that calls
   `TestAccountCleanup.deleteAccount(email, PASSWORD)`, so a failed run leaves nothing behind.
 
 ## 5. Run it
 
 1. `./mvnw -B test -Dgroups=API-<number> -Dreruns=0 -Dremote=true`, three times.
-2. If a run fails, read the response in `target/surefire-reports/` before changing anything. HTTP 503
+2. If a run fails, read the response in `shop-tests/target/surefire-reports/` before changing anything. HTTP 503
    or "under heavy load" is the site being overloaded, not a bug in the test: run again.
 3. A failure that comes back is a real problem. Compare with `curl` again, fix it, then run three
    times again.
@@ -76,12 +76,18 @@ that are easy to skip.
 - `docs/test-cases.md`: a row in *Summary*, in ID order, and a section with a table of request and
   expected result, cleanup, and every difference from the site's description with its reason.
 
-## 7. Report
+## 7. Check docs and secrets
+
+1. Run `/check-readme fix`. It fills the gaps that step 6 left, e.g. a tree entry or a roadmap item.
+2. Run `/check-secrets`. If it finds anything, stop and tell the user before the report.
+
+## 8. Report
 
 Tell the user:
 - the scenario, the request and the test method;
 - the real response compared with the site's description;
 - the result of each run, including site outages;
-- the changed files.
+- the changed files;
+- the results of `/check-readme fix` and `/check-secrets`.
 
 Never commit, push or switch branches. The user does that.

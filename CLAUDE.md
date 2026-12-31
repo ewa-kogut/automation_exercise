@@ -11,3 +11,8 @@ Project skills live in `.claude/skills/`:
   Reports only, changes nothing.
 - `/check-readme [fix] [base]` – after adding or changing something, check that `README.md` and the
   other docs match the code. Reports only; with `fix` it also updates the docs.
+
+## After adding or changing tests
+
+When the work is done and the tests pass, run `/check-readme fix`, then `/check-secrets`, and
+include both results in the final report. Don't commit – the user does that.

@@ -14,7 +14,7 @@ can be read by anyone, and it stays in the Git history even after it is deleted.
 
 - **Never print a value you find.** Report the file, the line and the kind of finding, and mask the
   value, e.g. `j***@gmail.com`, `password=<hidden>`.
-- Never open `src/main/resources/config-local.properties` or `.env`, and never print environment
+- Never open `shop-tests/src/main/resources/config-local.properties` or `.env`, and never print environment
   variables. They hold the real credentials.
 - Change nothing: no edits, no `git add`, no `git rm`, no commits. Only report.
 - The patterns in this file, and in `AGENTS.md` and `README.md` examples such as `you@example.com`,
@@ -44,8 +44,8 @@ Search the output of `git diff` and `git diff --cached`, and the content of untr
 
 ## 3. Reports (only with the `reports` argument)
 
-Search `target/surefire-reports/`, `target/allure-results/` and `target/screenshots/*.html` for the same
-patterns, and for `test.user.email=` and `test.user.password=`. Screenshots (`*.png`) can't be
+Search `surefire-reports/`, `allure-results/` and `screenshots/*.html` in `shop-tests/target/` for the
+same patterns, and for `test.user.email=` and `test.user.password=`. Screenshots (`*.png`) can't be
 searched: say that they may show the test account's email address, so they must not be shared.
 
 ## 4. Report

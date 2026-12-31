@@ -13,7 +13,7 @@ Automate scenario `TC-$ARGUMENTS` from https://automationexercise.com/test_cases
 ## 1. Check the ID
 
 - The test's tag is `TC-<number>`, with two digits: `TC-06`, `TC-16`.
-- Search `src/test/java` for `@Tag("TC-<number>")`. If the ID already exists, stop and tell the user.
+- Search `shop-tests/src/test/java` for `@Tag("TC-<number>")`. If the ID already exists, stop and tell the user.
   An ID is never used twice.
 - A case that is not on the site gets the next free number after `TC-26`. Find the highest number in
   use and add one.
@@ -30,7 +30,8 @@ Automate scenario `TC-$ARGUMENTS` from https://automationexercise.com/test_cases
 
 ## 3. Write the page objects
 
-- Reuse the existing page objects and components first (`pages/`, `components/`). Add a method to an
+- Reuse the existing page objects and components first (`pages/`, `components/` in
+  `shop-tests`). Add a method to an
   existing page before you create a new class.
 - New page objects extend `BasePage` and use its wait helpers. Locators are `private final By` fields,
   preferring `data-qa`, then `id`, then short CSS. Use XPath only to match on text.
@@ -45,8 +46,8 @@ Automate scenario `TC-$ARGUMENTS` from https://automationexercise.com/test_cases
   in a variable during `// Act` and assert it later. Checks of preconditions go in `// Arrange`, with
   `.as("Precondition: ...")`.
 - Boolean checks get an `.as(...)` description.
-- **Test data:** generate a new email for each run (`"test-" + UUID.randomUUID() + "@example.com"`) and
-  use a fixed fake password. Never use the real test account (`test.user.*`) for a test that changes
+- **Test data:** generate a new email for each run (`TestAccountData.uniqueEmail()`) and
+  the fake password `TestAccountData.PASSWORD`. Never use the real test account (`test.user.*`) for a test that changes
   data, and never pass real credentials as test parameters.
 - **Cleanup:** if the test creates an account, add an `@AfterEach` that calls
   `TestAccountCleanup.deleteAccount(email, PASSWORD)`, so a failed run leaves nothing behind.
@@ -54,7 +55,7 @@ Automate scenario `TC-$ARGUMENTS` from https://automationexercise.com/test_cases
 ## 5. Run it
 
 1. `./mvnw -B test -Dgroups=TC-<number> -Dreruns=0 -Dremote=true`, three times.
-2. If a run fails, open the screenshot and HTML in `target/screenshots/` before changing anything.
+2. If a run fails, open the screenshot and HTML in `shop-tests/target/screenshots/` before changing anything.
    "under heavy load (queue full)" or HTTP 503 is the site being overloaded, not a bug in the test:
    run again.
 3. A failure that comes back is a real problem. Fix it, then run three times again.
@@ -67,12 +68,18 @@ Automate scenario `TC-$ARGUMENTS` from https://automationexercise.com/test_cases
 - `docs/test-cases.md`: a row in *Summary*, in ID order, and a section with steps, expected results,
   cleanup, and every difference from the site's scenario with its reason.
 
-## 7. Report
+## 7. Check docs and secrets
+
+1. Run `/check-readme fix`. It fills the gaps that step 6 left, e.g. a tree entry or a roadmap item.
+2. Run `/check-secrets`. If it finds anything, stop and tell the user before the report.
+
+## 8. Report
 
 Tell the user:
 - the scenario and the test method;
 - the result of each run, including site outages;
 - every difference from the site's scenario;
-- the changed files.
+- the changed files;
+- the results of `/check-readme fix` and `/check-secrets`.
 
 Never commit, push or switch branches. The user does that.
