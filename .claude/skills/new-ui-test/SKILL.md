@@ -13,7 +13,7 @@ Automate scenario `TC-$ARGUMENTS` from https://automationexercise.com/test_cases
 ## 1. Check the ID
 
 - The test's tag is `TC-<number>`, with two digits: `TC-06`, `TC-16`.
-- Search `src/test/java` for `@Tag("TC-<number>")`. If the ID already exists, stop and tell the user.
+- Search `shop-tests/src/test/java` for `@Tag("TC-<number>")`. If the ID already exists, stop and tell the user.
   An ID is never used twice.
 - A case that is not on the site gets the next free number after `TC-26`. Find the highest number in
   use and add one.
@@ -30,7 +30,8 @@ Automate scenario `TC-$ARGUMENTS` from https://automationexercise.com/test_cases
 
 ## 3. Write the page objects
 
-- Reuse the existing page objects and components first (`pages/`, `components/`). Add a method to an
+- Reuse the existing page objects and components first (`pages/`, `components/` in
+  `shop-tests`). Add a method to an
   existing page before you create a new class.
 - New page objects extend `BasePage` and use its wait helpers. Locators are `private final By` fields,
   preferring `data-qa`, then `id`, then short CSS. Use XPath only to match on text.
@@ -54,7 +55,7 @@ Automate scenario `TC-$ARGUMENTS` from https://automationexercise.com/test_cases
 ## 5. Run it
 
 1. `./mvnw -B test -Dgroups=TC-<number> -Dreruns=0 -Dremote=true`, three times.
-2. If a run fails, open the screenshot and HTML in `target/screenshots/` before changing anything.
+2. If a run fails, open the screenshot and HTML in `shop-tests/target/screenshots/` before changing anything.
    "under heavy load (queue full)" or HTTP 503 is the site being overloaded, not a bug in the test:
    run again.
 3. A failure that comes back is a real problem. Fix it, then run three times again.

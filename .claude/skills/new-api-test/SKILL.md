@@ -13,7 +13,7 @@ that are easy to skip.
 ## 1. Choose the ID
 
 - The test's tag is `API-<number>`, with two digits: `API-07`, `API-15`.
-- If the argument is a number, search `src/test/java` for `@Tag("API-<number>")`. If the ID already
+- If the argument is a number, search `shop-tests/src/test/java` for `@Tag("API-<number>")`. If the ID already
   exists, stop and tell the user. An ID is never used twice.
 - If the argument describes a case that is not on the site, e.g. a negative case, it gets the next
   free number after the site's last API. Find the highest `API-` number in use and add one.
@@ -35,8 +35,8 @@ that are easy to skip.
 
 ## 3. Write the client method
 
-- One client per resource in `src/main/java/com/qa/automation/api/clients/`, extending
-  `BaseApiClient`. Add a method to an existing client before you create a new class.
+- One client per resource in `shop-tests/src/main/java/com/qa/automation/api/clients/`,
+  extending `BaseApiClient` from `core-libraries`. Add a method to an existing client before you create a new class.
 - Paths are `private static final String` constants. Form data goes in `formParam`.
 - Use `request()`, which logs to Allure. Use `unloggedRequest()` for any request with real
   credentials, because Allure saves the form data.
@@ -44,8 +44,8 @@ that are easy to skip.
 
 ## 4. Write the test
 
-- Put it in the matching `*ApiTests` class in `src/test/java/com/qa/automation/api/`, or create a
-  new one. Tests call client methods only, never `given()` directly.
+- Put it in the matching `*ApiTests` class in `shop-tests/src/test/java/com/qa/automation/api/`,
+  or create a new one. Tests call client methods only, never `given()` directly.
 - Every test has `@Test` (or `@ParameterizedTest`), `@Tag("API-<number>")`, a `@DisplayName` in the
   form `"METHOD /path - what is checked"`, and `// Arrange`, `// Act` and `// Assert` sections.
 - **Assertions:** the API answers HTTP 200 even for errors. Check the HTTP status, `responseCode` and
@@ -63,7 +63,7 @@ that are easy to skip.
 ## 5. Run it
 
 1. `./mvnw -B test -Dgroups=API-<number> -Dreruns=0 -Dremote=true`, three times.
-2. If a run fails, read the response in `target/surefire-reports/` before changing anything. HTTP 503
+2. If a run fails, read the response in `shop-tests/target/surefire-reports/` before changing anything. HTTP 503
    or "under heavy load" is the site being overloaded, not a bug in the test: run again.
 3. A failure that comes back is a real problem. Compare with `curl` again, fix it, then run three
    times again.

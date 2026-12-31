@@ -49,82 +49,88 @@ automation-exercise-tests
 ├── CLAUDE.md                             # Claude Code entry point: loads AGENTS.md, lists the skills
 ├── mvnw / mvnw.cmd                       # Maven Wrapper scripts (Unix / Windows)
 ├── Jenkinsfile                           # Jenkins pipeline: compile, API and UI stages, JUnit + Allure reports
-├── pom.xml
+├── pom.xml                               # parent of both modules: library versions, Surefire settings
 ├── README.md
-└── src
-    ├── main
-    │   ├── java/com/qa/automation
-    │   │   ├── api/clients
-    │   │   │   ├── AccountApiClient.java     # REST Assured client for account create, get, update, delete
-    │   │   │   ├── BaseApiClient.java        # base URL and Allure filter for all API clients
-    │   │   │   ├── BrandsApiClient.java      # REST Assured client for /brandsList
-    │   │   │   ├── LoginApiClient.java       # REST Assured client for /verifyLogin
-    │   │   │   └── ProductsApiClient.java    # REST Assured client for /productsList, /searchProduct
-    │   │   ├── components
-    │   │   │   ├── CartModal.java            # "Added!" dialog after Add to cart: Continue Shopping, View Cart
-    │   │   │   ├── CookieBanner.java         # accepts the consent banner if shown
-    │   │   │   ├── LeftSidebar.java          # Category and Brands lists on the left: open a sub-category or brand, brand product count
-    │   │   │   └── SubscriptionFooter.java   # subscription form in the footer of every page
-    │   │   ├── config
-    │   │   │   ├── Config.java               # layered configuration loader
-    │   │   │   └── Timeouts.java             # SHORT / MEDIUM / LONG wait durations
-    │   │   ├── driver
-    │   │   │   ├── DriverFactory.java        # creates Chrome, Edge, Firefox or mobile Chrome, locally or on Grid; blocks ads; sends uploaded files to Grid
-    │   │   │   └── DriverManager.java        # holds the current test's WebDriver
-    │   │   ├── extensions
-    │   │   │   ├── ConsoleProgressExtension.java # prints each test's start, result, time and error to the console
-    │   │   │   ├── QuietFixturesReportPortalExtension.java # ReportPortal agent that hides passed setUp()/tearDown() from launches
-    │   │   │   └── ScreenshotOnFailureExtension.java # on UI failure: screenshot + HTML to target/screenshots, Allure, ReportPortal; page title or "SITE OVERLOADED" in the console
-    │   │   └── pages
-    │   │       ├── BasePage.java             # explicit-wait helpers: click, type, getText, isVisible, isNotVisible, isEitherVisible, countVisible, acceptAlert
-    │   │       ├── HomePage.java             # home page check, "Logged in as", logout, delete account, Recommended Items
-    │   │       ├── ContactUsPage.java        # Contact Us form: fields, attachment, submit with confirm dialog, success message
-    │   │       ├── LoginPage.java
-    │   │       ├── SignupPage.java           # account details form, "Account Created!", "Account Deleted!"
-    │   │       ├── ProductsPage.java         # All Products, category and brand pages: title, list, product count, first product, search, add to cart
-    │   │       ├── ProductDetailsPage.java   # product name, category, price, availability, condition, brand; Write Your Review form
-    │   │       ├── CartPage.java             # cart table: names, prices, quantities, totals, product count, removing a product
-    │   │       ├── CheckoutPage.java         # addresses, order review, comment, place order
-    │   │       └── PaymentPage.java          # payment form and the "Order Placed!" page
-    │   └── resources
-    │       ├── config.properties             # shared, committed settings
-    │       └── config-local.properties       # local credentials – git-ignored, not committed
-    └── test
-        ├── java/com/qa/automation
-        │   ├── api
-        │   │   ├── AccountApiTests.java      # account lifecycle: create, delete, update, get by email; negative cases
-        │   │   ├── ApiAssertions.java        # shared check of HTTP status, responseCode, message; also used by Cucumber steps
-        │   │   ├── ProductsApiTests.java     # productsList: GET, POST not supported; searchProduct: match, missing param
-        │   │   ├── BrandsApiTests.java       # brandsList: GET list, PUT not supported
-        │   │   ├── LoginApiTests.java        # verifyLogin: valid, invalid, missing params, DELETE
-        │   │   └── TestAccountCleanup.java   # deletes accounts that tests created, also used by UI tests and Cucumber steps
-        │   ├── bdd                           # Cucumber: step definitions, hooks and the runner
-        │   │   ├── AccountSteps.java         # creates, updates and deletes the scenario's account through the API; cleanup hook
-        │   │   ├── LoginSteps.java           # login steps for login.feature and account.feature
-        │   │   ├── RunCucumberTests.java     # JUnit Platform suite that runs the .feature files
-        │   │   ├── TestContext.java          # one scenario's account data, shared by the step classes (PicoContainer)
-        │   │   └── WebHooks.java             # fresh browser before each scenario, screenshot on failure, quit after
-        │   ├── testdata
-        │   │   └── TestAccountData.java      # test account name, password, unique email and API form data, shared by all tests
-        │   └── webui
-        │       ├── WebTestBase.java          # driver setup/teardown, opens app, accepts cookies
-        │       ├── CartTests.java            # adding products to the cart (also from Recommended Items), removing them
-        │       ├── CheckoutTests.java        # end-to-end purchase: registering during checkout, hybrid API + UI
-        │       ├── ContactUsTests.java       # Contact Us form with an attachment
-        │       ├── LoginTests.java
-        │       ├── ProductsTests.java        # product list, product details, search, categories, brands, reviews
-        │       ├── RegistrationTests.java    # registering a new user and deleting the account
-        │       └── SubscriptionTests.java    # subscribing from the home and cart pages
-        └── resources
-            ├── META-INF/services/...Extension # registers console progress and the ReportPortal agent (QuietFixturesReportPortalExtension)
-            ├── allure.properties             # writes Allure results to target/allure-results
-            ├── features
-            │   ├── account.feature           # hybrid: account changed through the API, login in the UI
-            │   └── login.feature             # login with valid and invalid credentials
-            ├── files/contact-us-attachment.txt # file uploaded by the Contact Us test (TC-06)
-            ├── junit-platform.properties     # turns on JUnit extension auto-detection
-            ├── reportportal.properties       # ReportPortal endpoint, project, launch; off by default
-            └── simplelogger.properties       # SLF4J: show only warnings and errors
+├── core-libraries                        # reusable test framework, with nothing specific to the shop
+│   ├── pom.xml                                  # Selenium, REST Assured, Allure, ReportPortal agent
+│   └── src/main
+│       ├── java/com/qa/core
+│       │   ├── api/BaseApiClient.java           # base URL and Allure filter for all API clients
+│       │   ├── config
+│       │   │   ├── Config.java                  # layered configuration loader
+│       │   │   └── Timeouts.java                # SHORT / MEDIUM / LONG wait durations
+│       │   ├── driver
+│       │   │   ├── DriverFactory.java           # creates Chrome, Edge, Firefox or mobile Chrome, locally or on Grid; blocks ads; sends uploaded files to Grid
+│       │   │   └── DriverManager.java           # holds the current test's WebDriver
+│       │   ├── extensions
+│       │   │   ├── ConsoleProgressExtension.java # prints each test's start, result, time and error to the console
+│       │   │   ├── QuietFixturesReportPortalExtension.java # ReportPortal agent that hides passed setUp()/tearDown() from launches
+│       │   │   └── ScreenshotOnFailureExtension.java # on UI failure: screenshot + HTML to target/screenshots, Allure, ReportPortal; page title or "SITE OVERLOADED" in the console
+│       │   └── pages/BasePage.java              # explicit-wait helpers: click, type, getText, isVisible, isNotVisible, isEitherVisible, countVisible, acceptAlert
+│       └── resources/META-INF/services/...Extension # registers console progress and the ReportPortal agent (QuietFixturesReportPortalExtension)
+└── shop-tests                            # tests of automationexercise.com, built on core-libraries
+    ├── pom.xml                                  # core-libraries, JUnit, AssertJ, Awaitility, Cucumber
+    └── src
+        ├── main
+        │   ├── java/com/qa/automation
+        │   │   ├── api/clients
+        │   │   │   ├── AccountApiClient.java    # REST Assured client for account create, get, update, delete
+        │   │   │   ├── BrandsApiClient.java     # REST Assured client for /brandsList
+        │   │   │   ├── LoginApiClient.java      # REST Assured client for /verifyLogin
+        │   │   │   └── ProductsApiClient.java   # REST Assured client for /productsList, /searchProduct
+        │   │   ├── components
+        │   │   │   ├── CartModal.java           # "Added!" dialog after Add to cart: Continue Shopping, View Cart
+        │   │   │   ├── CookieBanner.java        # accepts the consent banner if shown
+        │   │   │   ├── LeftSidebar.java         # Category and Brands lists on the left: open a sub-category or brand, brand product count
+        │   │   │   └── SubscriptionFooter.java  # subscription form in the footer of every page
+        │   │   └── pages
+        │   │       ├── HomePage.java            # home page check, "Logged in as", logout, delete account, Recommended Items
+        │   │       ├── ContactUsPage.java       # Contact Us form: fields, attachment, submit with confirm dialog, success message
+        │   │       ├── LoginPage.java
+        │   │       ├── SignupPage.java          # account details form, "Account Created!", "Account Deleted!"
+        │   │       ├── ProductsPage.java        # All Products, category and brand pages: title, list, product count, first product, search, add to cart
+        │   │       ├── ProductDetailsPage.java  # product name, category, price, availability, condition, brand; Write Your Review form
+        │   │       ├── CartPage.java            # cart table: names, prices, quantities, totals, product count, removing a product
+        │   │       ├── CheckoutPage.java        # addresses, order review, comment, place order
+        │   │       └── PaymentPage.java         # payment form and the "Order Placed!" page
+        │   └── resources
+        │       ├── config.properties            # shared, committed settings
+        │       └── config-local.properties      # local credentials – git-ignored, not committed
+        └── test
+            ├── java/com/qa/automation
+            │   ├── api
+            │   │   ├── AccountApiTests.java     # account lifecycle: create, delete, update, get by email; negative cases
+            │   │   ├── ApiAssertions.java       # shared check of HTTP status, responseCode, message; also used by Cucumber steps
+            │   │   ├── ProductsApiTests.java    # productsList: GET, POST not supported; searchProduct: match, missing param
+            │   │   ├── BrandsApiTests.java      # brandsList: GET list, PUT not supported
+            │   │   ├── LoginApiTests.java       # verifyLogin: valid, invalid, missing params, DELETE
+            │   │   └── TestAccountCleanup.java  # deletes accounts that tests created, also used by UI tests and Cucumber steps
+            │   ├── bdd                          # Cucumber: step definitions, hooks and the runner
+            │   │   ├── AccountSteps.java        # creates, updates and deletes the scenario's account through the API; cleanup hook
+            │   │   ├── LoginSteps.java          # login steps for login.feature and account.feature
+            │   │   ├── RunCucumberTests.java    # JUnit Platform suite that runs the .feature files
+            │   │   ├── TestContext.java         # one scenario's account data, shared by the step classes (PicoContainer)
+            │   │   └── WebHooks.java            # fresh browser before each scenario, screenshot on failure, quit after
+            │   ├── testdata
+            │   │   └── TestAccountData.java     # test account name, password, unique email and API form data, shared by all tests
+            │   └── webui
+            │       ├── WebTestBase.java         # driver setup/teardown, opens app, accepts cookies
+            │       ├── CartTests.java           # adding products to the cart (also from Recommended Items), removing them
+            │       ├── CheckoutTests.java       # end-to-end purchase: registering during checkout, hybrid API + UI
+            │       ├── ContactUsTests.java      # Contact Us form with an attachment
+            │       ├── LoginTests.java
+            │       ├── ProductsTests.java       # product list, product details, search, categories, brands, reviews
+            │       ├── RegistrationTests.java   # registering a new user and deleting the account
+            │       └── SubscriptionTests.java   # subscribing from the home and cart pages
+            └── resources
+                ├── allure.properties            # writes Allure results to target/allure-results
+                ├── features
+                │   ├── account.feature          # hybrid: account changed through the API, login in the UI
+                │   └── login.feature            # login with valid and invalid credentials
+                ├── files/contact-us-attachment.txt # file uploaded by the Contact Us test (TC-06)
+                ├── junit-platform.properties    # turns on JUnit extension auto-detection
+                ├── reportportal.properties      # ReportPortal endpoint, project, launch; off by default
+                └── simplelogger.properties      # SLF4J: show only warnings and errors
 ```
 
 ## Current Test Coverage
@@ -177,15 +183,17 @@ Each test has a unique ID, a JUnit `@Tag` that matches the scenario number on th
 
 ## Framework Design
 
+**Two modules.** `core-libraries` (package `com.qa.core`) is the reusable framework: configuration, browsers, `BasePage`, `BaseApiClient` and the JUnit extensions. It knows nothing about the shop. `shop-tests` (package `com.qa.automation`) holds everything about Automation Exercise: page objects, API clients, test data and tests. Keeping them apart means the framework can be reused without the shop code: a project that depends on `core-libraries` only needs its own `config.properties` on the classpath.
+
 **Page Object Model.** Page classes hold locators and page actions, so tests read as business scenarios. Pages extend `BasePage`, which wraps every interaction in an explicit wait (`WebDriverWait` + `ExpectedConditions`); there are no `Thread.sleep` calls.
 
 **Base test.** UI tests extend `WebTestBase`, which before each test creates a fresh WebDriver, opens `web.base.url` and accepts the cookie banner (only when ads are not blocked, see `block.ads`), and after each test quits the driver. Every test gets its own browser session, so tests stay independent.
 
-**Failure artifacts.** `WebTestBase` registers `ScreenshotOnFailureExtension`. When a UI test fails, the extension saves a screenshot (`.png`) and the page HTML (`.html`) to `target/screenshots/` while the browser is still open. It also prints the current URL, the page title and both file paths to the console, and attaches the screenshot and HTML to the Allure report (and to ReportPortal when it is on). When the site shows its overload page, which has no title, the console says `page: SITE OVERLOADED (queue full)` instead, so a CI log without screenshots still shows whether the site or the test is at fault. Screenshots can show the test account's email address, so treat them as sensitive when sharing build artifacts.
+**Failure artifacts.** `WebTestBase` registers `ScreenshotOnFailureExtension`. When a UI test fails, the extension saves a screenshot (`.png`) and the page HTML (`.html`) to `shop-tests/target/screenshots/` while the browser is still open. It also prints the current URL, the page title and both file paths to the console, and attaches the screenshot and HTML to the Allure report (and to ReportPortal when it is on). When the site shows its overload page, which has no title, the console says `page: SITE OVERLOADED (queue full)` instead, so a CI log without screenshots still shows whether the site or the test is at fault. Screenshots can show the test account's email address, so treat them as sensitive when sharing build artifacts.
 
-**API clients.** HTTP calls live in client classes (`api/clients`), and tests only call client methods and assert on the result. Clients extend `BaseApiClient`, which reads `api.base.url` and starts every request with `request()`: the base URL plus the `AllureRestAssured` filter, so the Allure report shows each request and response. A new client only extends `BaseApiClient` and adds its endpoint methods, e.g. `request().when().get("/brandsList")`. Tests create clients with `new BrandsApiClient()`.
+**API clients.** HTTP calls live in client classes (`api/clients` in `shop-tests`), and tests only call client methods and assert on the result. Clients extend `BaseApiClient`, which reads `api.base.url` and starts every request with `request()`: the base URL plus the `AllureRestAssured` filter, so the Allure report shows each request and response. A new client only extends `BaseApiClient` and adds its endpoint methods, e.g. `request().when().get("/brandsList")`. Tests create clients with `new BrandsApiClient()`.
 
-**Cucumber (BDD).** Gherkin scenarios live in `src/test/resources/features`, and their step definitions in the `bdd` package. `RunCucumberTests` is a JUnit Platform suite, so Surefire runs the scenarios together with the JUnit tests. The steps reuse the page objects and API clients. `WebHooks` gives every scenario a fresh browser, like `WebTestBase`. Step classes share one scenario's data through `TestContext`, which PicoContainer creates for each scenario and passes to their constructors. Feature files never contain an email or a password: "valid credentials" means the test account from the configuration, and "my account" means the account that the scenario created through the API. An `@After` hook deletes that account after the scenario. The Jenkins stages filter tests by package (`api`, `webui`), so Jenkins does not run the scenarios yet, and the console progress lines (`[TEST] START / PASSED`) come from a JUnit extension that does not see them.
+**Cucumber (BDD).** Gherkin scenarios live in `shop-tests/src/test/resources/features`, and their step definitions in the `bdd` package. `RunCucumberTests` is a JUnit Platform suite, so Surefire runs the scenarios together with the JUnit tests. The steps reuse the page objects and API clients. `WebHooks` gives every scenario a fresh browser, like `WebTestBase`. Step classes share one scenario's data through `TestContext`, which PicoContainer creates for each scenario and passes to their constructors. Feature files never contain an email or a password: "valid credentials" means the test account from the configuration, and "my account" means the account that the scenario created through the API. An `@After` hook deletes that account after the scenario. The Jenkins stages filter tests by package (`api`, `webui`), so Jenkins does not run the scenarios yet, and the console progress lines (`[TEST] START / PASSED`) come from a JUnit extension that does not see them.
 
 **Note on the API under test.** Automation Exercise returns HTTP `200` even for error cases and puts the real status in the `responseCode` field of the body. The response is also served as `text/html`, so tests parse the body explicitly with `JsonPath.from(response.asString())` and assert on both the HTTP status and `responseCode`.
 
@@ -211,7 +219,13 @@ remote=false
 grid.url=
 # true: the browser cannot reach ad networks, whose full-screen ads cover the page and block clicks
 block.ads=true
+# Failed tests print the first stack trace line from this package to the console
+project.package=com.qa.automation
+# Found only on the site's overload page; failed UI tests then report "SITE OVERLOADED"
+overload.page.text=This website is under heavy load
 ```
+
+`project.package` and `overload.page.text` are optional and tell `core-libraries` about the tested project. Without `project.package`, a failure shows only a line from the test class's own package. Without `overload.page.text`, an overloaded site is not marked in the console.
 
 `browser` chooses the browser for UI tests: `chrome` (default), `edge`, `firefox` or `chrome-mobile`. Selenium Manager downloads the matching driver, and also Firefox itself if it is not installed. Example: `./mvnw -B test -Dbrowser=edge`.
 
@@ -221,7 +235,7 @@ block.ads=true
 
 `block.ads` (default `true`) stops the browser from reaching the site's ad networks (`googlesyndication.com`, `doubleclick.net`, `googleadservices.com`, `adtrafficquality.google`). Their full-screen ads (`#google_vignette` in the URL) cover the page and swallow clicks, which made tests fail at random, most often on Grid and in `chrome-mobile`. Chrome and Edge resolve these domains to "not found"; Firefox gets a proxy auto-config (PAC) script that sends them to a closed local port. Both work locally and on Grid. The Google consent (cookie) banner is loaded by the same script, so with blocked ads it does not appear and `WebTestBase` skips it. Use `-Dblock.ads=false` to see the site as a real visitor does.
 
-`threads` (Maven property, default `1`) sets how many tests run at the same time, e.g. `./mvnw -B test -Dthreads=3`. JUnit runs classes and methods in parallel, and each test still gets its own browser: `DriverManager` keeps one WebDriver per thread in a `ThreadLocal`. The setting lives in the Surefire configuration in `pom.xml`, so runs from IntelliJ IDEA stay sequential. On Selenium Grid each browser node takes up to 3 tests at once.
+`threads` (Maven property, default `1`) sets how many tests run at the same time, e.g. `./mvnw -B test -Dthreads=3`. JUnit runs classes and methods in parallel, and each test still gets its own browser: `DriverManager` keeps one WebDriver per thread in a `ThreadLocal`. The setting lives in the Surefire configuration in the parent `pom.xml`, so runs from IntelliJ IDEA stay sequential. On Selenium Grid each browser node takes up to 3 tests at once.
 
 `reruns` (Maven property, default `0`) runs a failed test again, e.g. `./mvnw -B test -Dreruns=1`. A test that passes on a rerun is reported as **flaky** (Surefire, JUnit in Jenkins and Allure all show it), so a short outage of the site does not hide a real problem. Automation Exercise is a shared demo site and sometimes answers HTTP 503 or "This website is under heavy load (queue full)"; Jenkins reruns once by default. Locally reruns are off, so a failing test fails straight away while you work on it.
 
@@ -242,7 +256,7 @@ Optional timeout overrides (seconds): `timeout.short` (default 5), `timeout.medi
 
 The login test needs an existing Automation Exercise account. Credentials are never committed. Provide them in one of these ways.
 
-Create `src/main/resources/config-local.properties`:
+Create `shop-tests/src/main/resources/config-local.properties`:
 
 ```properties
 test.user.email=your-email@example.com
@@ -324,14 +338,14 @@ Tests can also be run from IntelliJ IDEA with the JUnit runner. With the Cucumbe
 
 ## Allure Report
 
-Every test run writes [Allure](https://allurereport.org) results to `target/allure-results`. Allure Report is free and open source. Results include API requests and responses, plus the screenshot and page HTML of failed UI tests.
+Every test run writes [Allure](https://allurereport.org) results to `shop-tests/target/allure-results`. Allure Report is free and open source. Results include API requests and responses, plus the screenshot and page HTML of failed UI tests.
 
 Build the HTML report after a test run:
 
 ```bash
 ./mvnw clean test
-./mvnw allure:serve     # builds the report in a temp folder and opens it in the browser
-./mvnw allure:report    # writes the report to target/site/allure-maven-plugin/index.html
+./mvnw allure:serve -pl shop-tests     # builds the report in a temp folder and opens it in the browser
+./mvnw allure:report -pl shop-tests    # writes the report to shop-tests/target/site/allure-maven-plugin/index.html
 ```
 
 On the first run, `allure-maven` downloads a private Node.js runtime and Allure 3 into `.allure/` (git-ignored). No global Node.js or Allure installation is needed. Use `allure:serve` to view the report locally: opening `index.html` straight from disk may show an empty page in some browsers.
@@ -340,7 +354,7 @@ On the first run, `allure-maven` downloads a private Node.js runtime and Allure 
 
 Test results can also be sent to [ReportPortal](https://reportportal.io), which is free and open source. It keeps the history of launches, groups failures by cause and shows the screenshot and page HTML of failed UI tests. Start it locally first (see *Local Tools (Docker)*).
 
-Sending is **off by default** (`rp.enable=false` in `src/test/resources/reportportal.properties`), so a run without ReportPortal works as before. To turn it on:
+Sending is **off by default** (`rp.enable=false` in `shop-tests/src/test/resources/reportportal.properties`), so a run without ReportPortal works as before. To turn it on:
 
 1. In ReportPortal (http://localhost:8090) open *Profile → API Keys* and generate a key.
 2. Set two environment variables for your Windows account (*Start → "Edit environment variables for your account"*), then restart IntelliJ IDEA or the terminal:
@@ -348,7 +362,7 @@ Sending is **off by default** (`rp.enable=false` in `src/test/resources/reportpo
    - `RP_API_KEY` = the generated key
 3. Run the tests as usual. Each Maven run creates one launch named `automation-exercise` in the `superadmin_personal` project.
 
-Passed `setUp()` and `tearDown()` methods are not sent (`QuietFixturesReportPortalExtension`), so a launch lists only tests; a failed one still appears with its error. Every setting in `reportportal.properties` can be overridden with `-D<key>` or an environment variable (`rp.project` → `RP_PROJECT`). The API key is a secret: keep it in the environment variable, never in a file in the repository. With `RP_ENABLE=true` but no key, the run stops at once with `Neither OAuth 2.0 nor API key authentication is configured`. The agent's anonymous usage statistics are turned off in `pom.xml` (`AGENT_NO_ANALYTICS`).
+Passed `setUp()` and `tearDown()` methods are not sent (`QuietFixturesReportPortalExtension`), so a launch lists only tests; a failed one still appears with its error. Every setting in `reportportal.properties` can be overridden with `-D<key>` or an environment variable (`rp.project` → `RP_PROJECT`). The API key is a secret: keep it in the environment variable, never in a file in the repository. With `RP_ENABLE=true` but no key, the run stops at once with `Neither OAuth 2.0 nor API key authentication is configured`. The agent's anonymous usage statistics are turned off in the parent `pom.xml` (`AGENT_NO_ANALYTICS`).
 
 In Jenkins, add the key once as a *Secret text* credential with the ID `rp-api-key`, then tick **REPORT_PORTAL** in *Build with Parameters*. Each test stage creates its own launch with the attributes `build:<number>` and `stage:api` or `stage:ui`.
 
@@ -501,6 +515,7 @@ The link in the description is clickable when *Manage Jenkins → Security → M
 **Done**
 
 - [x] Maven project with Java 21, Selenium, JUnit 5, REST Assured, AssertJ
+- [x] Reusable framework in its own Maven module (`core-libraries`), separate from the shop tests (`shop-tests`)
 - [x] Maven Wrapper, so no local Maven installation is needed
 - [x] Consistent code style (google-java-format)
 - [x] Layered configuration with local, git-ignored secrets

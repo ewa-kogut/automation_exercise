@@ -24,24 +24,38 @@ Use the Maven Wrapper. Maven is not installed globally.
 - When the agent runs tests, add `-Dremote=true` so the browser runs headless. Do this for
   every command above and in the skills. Use a visible browser only when the user explicitly
   asks for one.
-- Results are in `target/surefire-reports/`.
-- When a UI test fails, a screenshot and the page HTML are saved to `target/screenshots/`.
+- Results are in `shop-tests/target/surefire-reports/`.
+- When a UI test fails, a screenshot and the page HTML are saved to `shop-tests/target/screenshots/`.
 
 ## Layout
 
+Two Maven modules under one parent `pom.xml`, which holds library versions and Surefire settings.
+
+`core-libraries/` – reusable framework, with nothing specific to the shop:
+- `src/main/java/com/qa/core/`
+  - `api/` – `BaseApiClient`
+  - `config/` – `Config`, `Timeouts`
+  - `driver/` – `DriverFactory`, `DriverManager`
+  - `extensions/` – JUnit extensions: `ScreenshotOnFailureExtension`, `ConsoleProgressExtension`, `QuietFixturesReportPortalExtension`
+  - `pages/` – `BasePage`
+- `src/main/resources/META-INF/services/` – registers the extensions that run for every test
+
+`shop-tests/` – everything about automationexercise.com:
 - `src/main/java/com/qa/automation/`
   - `pages/` – page objects
   - `components/` – reusable page parts
   - `api/clients/` – REST Assured clients
-  - `config/` – `Config`, `Timeouts`
-  - `driver/` – `DriverFactory`, `DriverManager`
-  - `extensions/` – JUnit extensions: `ScreenshotOnFailureExtension`, `ConsoleProgressExtension`, `QuietFixturesReportPortalExtension`
+- `src/main/resources/` – `config.properties`
 - `src/test/java/com/qa/automation/`
   - `webui/` – UI tests and their base class, `WebTestBase`
   - `api/` – API tests, `ApiAssertions`, `TestAccountCleanup`
   - `bdd/` – Cucumber step definitions, `WebHooks`, `TestContext` and the runner `RunCucumberTests`
   - `testdata/` – `TestAccountData`: name, password, `uniqueEmail()` and API form data for test accounts
 - `src/test/resources/features/` – Cucumber `.feature` files
+
+`core-libraries` never depends on `shop-tests` and holds nothing about one application: no URLs,
+locators, page texts or test data. A value that differs between applications is a `Config` key, set in
+the project's `config.properties`.
 
 ## Conventions
 
@@ -77,7 +91,7 @@ Use the Maven Wrapper. Maven is not installed globally.
 
 ### Configuration and secrets
 - Read settings with `Config.get` or `Config.getRequired`. Never hard-code URLs or credentials.
-- Credentials (`test.user.email`, `test.user.password`) come from the git-ignored `src/main/resources/config-local.properties`, from environment variables, or from `-D` options. Never read, print or commit their values.
+- Credentials (`test.user.email`, `test.user.password`) come from the git-ignored `shop-tests/src/main/resources/config-local.properties`, from environment variables, or from `-D` options. Never read, print or commit their values.
 - Keep real credentials out of reports: never pass them as test parameters (Allure and ReportPortal save parameter values), and send them with `BaseApiClient.unloggedRequest()` (Allure saves the form data of logged requests).
 
 ## Documentation

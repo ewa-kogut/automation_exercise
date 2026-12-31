@@ -529,7 +529,7 @@ really still exists.
 
 ## BDD (Cucumber)
 
-Gherkin scenarios in `src/test/resources/features`, with step definitions in the `bdd` package.
+Gherkin scenarios in `shop-tests/src/test/resources/features`, with step definitions in the `bdd` package.
 The site has no BDD scenarios, so these cases have their own numbers. Each scenario gets a fresh
 browser on the home page, as the JUnit UI tests do.
 

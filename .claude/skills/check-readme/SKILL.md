@@ -40,11 +40,11 @@ the changes don't touch.
 
 | What changed | What must be in the docs |
 | --- | --- |
-| A file or class added, renamed or deleted | The *Project Structure* tree in `README.md`: an entry in the folder's order (alphabetical, unless the folder follows another order, such as `.claude/skills` following the skill table), with a short `#` comment aligned with its neighbours. A deleted or renamed file has no old entry left. For `src/main` packages, also the *Layout* list in `AGENTS.md` |
+| A file or class added, renamed or deleted | The *Project Structure* tree in `README.md`: an entry in the folder's order (alphabetical, unless the folder follows another order, such as `.claude/skills` following the skill table), with a short `#` comment aligned with its neighbours. A deleted or renamed file has no old entry left. For modules and `src/main` packages, also the *Layout* list in `AGENTS.md` |
 | A test added, or its `@Tag` ID, `@DisplayName` or variants changed | The *Current Test Coverage* table in `README.md`, one row per ID, in ID order, and the case in `docs/test-cases.md`: steps, expected results, and every difference from the site's scenario with the reason. The IDs in the code, the table and `docs/test-cases.md` are the same set. Parameterised variant labels in the docs match the code |
 | A test or feature that finishes a *Roadmap* item | The item moved to **Done** |
 | A new setting: `Config.get`/`Config.getRequired` key, a `*.properties` key, a `-D` option or an environment variable | The *Configuration* section, or the section of the tool it belongs to. Secrets are described as environment variables, never with a value |
-| A dependency or plugin in `pom.xml` | *Tech Stack*, when it is a new tool or library the reader should know about. Version bumps only when the README mentions the version |
+| A dependency or plugin in any `pom.xml` | *Tech Stack*, when it is a new tool or library the reader should know about. Version bumps only when the README mentions the version |
 | `Jenkinsfile`: a stage or parameter | The *Jenkins* section and its parameter table |
 | `.github/workflows/` | The *GitHub Actions* section and the tree |
 | `docker/` | *Local Tools (Docker)*: the table row, port and start command |

@@ -305,7 +305,7 @@ pipeline {
       }
       post {
         always {
-          recordResults('api', 'target/surefire-reports/TEST-com.qa.automation.api.*.xml')
+          recordResults('api', 'shop-tests/target/surefire-reports/TEST-com.qa.automation.api.*.xml')
         }
       }
     }
@@ -319,7 +319,7 @@ pipeline {
       }
       post {
         always {
-          recordResults('ui', 'target/surefire-reports/TEST-com.qa.automation.webui.*.xml')
+          recordResults('ui', 'shop-tests/target/surefire-reports/TEST-com.qa.automation.webui.*.xml')
         }
       }
     }
@@ -327,9 +327,9 @@ pipeline {
 
   post {
     always {
-      // One Allure report for both stages: results accumulate in target/allure-results.
-      allure results: [[path: 'target/allure-results']]
-      archiveArtifacts artifacts: 'target/screenshots/**', allowEmptyArchive: true
+      // One Allure report for both stages: results accumulate in shop-tests/target/allure-results.
+      allure results: [[path: 'shop-tests/target/allure-results']]
+      archiveArtifacts artifacts: 'shop-tests/target/screenshots/**', allowEmptyArchive: true
       script {
         if (!testIdsFilter()) {
           publishPlots()
