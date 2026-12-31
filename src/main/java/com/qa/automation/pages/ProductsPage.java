@@ -1,5 +1,6 @@
 package com.qa.automation.pages;
 
+import com.qa.automation.components.CartModal;
 import com.qa.automation.config.Timeouts;
 import java.util.List;
 import org.openqa.selenium.By;
@@ -25,14 +26,11 @@ public class ProductsPage extends BasePage {
   private final By firstViewProductLink =
       By.cssSelector(".features_items a[href^='/product_details/']");
 
-  private final By cartModal = By.id("cartModal");
-
-  private final By continueShoppingButton = By.cssSelector("#cartModal .close-modal");
-
-  private final By viewCartLink = By.cssSelector("#cartModal a[href='/view_cart']");
+  private final CartModal cartModal;
 
   public ProductsPage(WebDriver driver) {
     super(driver);
+    cartModal = new CartModal(driver);
   }
 
   public void openProductsPage() {
@@ -69,6 +67,12 @@ public class ProductsPage extends BasePage {
     return isVisible(searchedProductsTitle, Timeouts.MEDIUM);
   }
 
+  /** Waits for the first product, then counts the visible ones. */
+  public int getProductCount() {
+    isVisible(productCard, Timeouts.MEDIUM);
+    return countVisible(productCard);
+  }
+
   public List<String> getProductNames() {
     return getTexts(productName);
   }
@@ -99,12 +103,11 @@ public class ProductsPage extends BasePage {
   }
 
   public void continueShopping() {
-    click(continueShoppingButton);
-    isNotVisible(cartModal, Timeouts.MEDIUM);
+    cartModal.continueShopping();
   }
 
   public void viewCart() {
-    click(viewCartLink);
+    cartModal.viewCart();
   }
 
   private static String productInfo(String productId) {

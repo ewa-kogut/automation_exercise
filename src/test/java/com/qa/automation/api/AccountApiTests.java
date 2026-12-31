@@ -98,6 +98,50 @@ class AccountApiTests {
     assertThat(json.getString("user.name")).isEqualTo(NAME);
   }
 
+  @Test
+  @Tag("API-15")
+  @DisplayName("POST /createAccount - an email that is already registered is rejected")
+  void shouldRejectAccountWithExistingEmail() {
+    // Arrange
+    createTestAccount();
+
+    // Act
+    Response response = accountApiClient.createAccount(accountData());
+
+    // Assert
+    assertApiResponse(response, 400, "Email already exists!");
+  }
+
+  @Test
+  @Tag("API-16")
+  @DisplayName("GET /getUserDetailByEmail - an unknown email is not found")
+  void shouldNotFindUnknownEmail() {
+    // Arrange – the generated email was never registered
+
+    // Act
+    Response response = accountApiClient.getUserDetailByEmail(email);
+
+    // Assert
+    assertApiResponse(response, 404, ACCOUNT_NOT_FOUND_MESSAGE);
+  }
+
+  @Test
+  @Tag("API-17")
+  @DisplayName("DELETE /deleteAccount - a wrong password does not delete the user")
+  void shouldNotDeleteAccountWithWrongPassword() {
+    // Arrange
+    createTestAccount();
+
+    // Act
+    Response response = accountApiClient.deleteAccount(email, "Wrong-" + PASSWORD);
+
+    // Assert
+    assertApiResponse(response, 404, "Account not found!");
+    JsonPath user = JsonPath.from(accountApiClient.getUserDetailByEmail(email).asString());
+    assertThat(user.getInt("responseCode")).as("The user still exists").isEqualTo(200);
+    assertThat(user.getString("user.email")).isEqualTo(email);
+  }
+
   /** Fails with a clear message when the precondition itself does not work. */
   private void createTestAccount() {
     assertApiResponse(accountApiClient.createAccount(accountData()), 201, "User created!");

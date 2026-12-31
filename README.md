@@ -11,7 +11,7 @@ UI and API test automation framework for [Automation Exercise](https://automatio
 | Language | Java | 21 |
 | Build | Maven (via Maven Wrapper) | 3.9.9 |
 | Test execution | Maven Surefire | 3.5.2 |
-| UI automation | Selenium WebDriver | 4.52.0 |
+| UI automation | Selenium WebDriver | 4.55.0 |
 | API automation | REST Assured | 5.5.6 |
 | Test runner | JUnit 5 (Jupiter, Platform Suite) | 5.14.5 |
 | BDD | Cucumber (cucumber-java, cucumber-picocontainer, cucumber-junit-platform-engine) | 7.34.9 |
@@ -61,7 +61,9 @@ automation-exercise-tests
     │   │   │   ├── LoginApiClient.java       # REST Assured client for /verifyLogin
     │   │   │   └── ProductsApiClient.java    # REST Assured client for /productsList, /searchProduct
     │   │   ├── components
+    │   │   │   ├── CartModal.java            # "Added!" dialog after Add to cart: Continue Shopping, View Cart
     │   │   │   ├── CookieBanner.java         # accepts the consent banner if shown
+    │   │   │   ├── LeftSidebar.java          # Category and Brands lists on the left: open a sub-category or brand, brand product count
     │   │   │   └── SubscriptionFooter.java   # subscription form in the footer of every page
     │   │   ├── config
     │   │   │   ├── Config.java               # layered configuration loader
@@ -75,12 +77,12 @@ automation-exercise-tests
     │   │   │   └── ScreenshotOnFailureExtension.java # on UI failure: screenshot + HTML to target/screenshots, Allure, ReportPortal; page title or "SITE OVERLOADED" in the console
     │   │   └── pages
     │   │       ├── BasePage.java             # explicit-wait helpers: click, type, getText, isVisible, isNotVisible, isEitherVisible, countVisible, acceptAlert
-    │   │       ├── HomePage.java             # home page check, "Logged in as", logout, delete account
+    │   │       ├── HomePage.java             # home page check, "Logged in as", logout, delete account, Recommended Items
     │   │       ├── ContactUsPage.java        # Contact Us form: fields, attachment, submit with confirm dialog, success message
     │   │       ├── LoginPage.java
     │   │       ├── SignupPage.java           # account details form, "Account Created!", "Account Deleted!"
-    │   │       ├── ProductsPage.java         # All Products page: title, list, first product, search, add to cart
-    │   │       ├── ProductDetailsPage.java   # product name, category, price, availability, condition, brand
+    │   │       ├── ProductsPage.java         # All Products, category and brand pages: title, list, product count, first product, search, add to cart
+    │   │       ├── ProductDetailsPage.java   # product name, category, price, availability, condition, brand; Write Your Review form
     │   │       ├── CartPage.java             # cart table: names, prices, quantities, totals, product count, removing a product
     │   │       ├── CheckoutPage.java         # addresses, order review, comment, place order
     │   │       └── PaymentPage.java          # payment form and the "Order Placed!" page
@@ -90,7 +92,7 @@ automation-exercise-tests
     └── test
         ├── java/com/qa/automation
         │   ├── api
-        │   │   ├── AccountApiTests.java      # account lifecycle: create, delete, update, get by email
+        │   │   ├── AccountApiTests.java      # account lifecycle: create, delete, update, get by email; negative cases
         │   │   ├── ApiAssertions.java        # shared check of HTTP status, responseCode, message; also used by Cucumber steps
         │   │   ├── ProductsApiTests.java     # productsList: GET, POST not supported; searchProduct: match, missing param
         │   │   ├── BrandsApiTests.java       # brandsList: GET list, PUT not supported
@@ -106,11 +108,11 @@ automation-exercise-tests
         │   │   └── TestAccountData.java      # test account name, password, unique email and API form data, shared by all tests
         │   └── webui
         │       ├── WebTestBase.java          # driver setup/teardown, opens app, accepts cookies
-        │       ├── CartTests.java            # adding products to the cart
+        │       ├── CartTests.java            # adding products to the cart (also from Recommended Items), removing them
         │       ├── CheckoutTests.java        # end-to-end purchase: registering during checkout, hybrid API + UI
         │       ├── ContactUsTests.java       # Contact Us form with an attachment
         │       ├── LoginTests.java
-        │       ├── ProductsTests.java        # product list, product details, search
+        │       ├── ProductsTests.java        # product list, product details, search, categories, brands, reviews
         │       ├── RegistrationTests.java    # registering a new user and deleting the account
         │       └── SubscriptionTests.java    # subscribing from the home and cart pages
         └── resources
@@ -127,7 +129,7 @@ automation-exercise-tests
 
 ## Current Test Coverage
 
-Each test has a unique ID, a JUnit `@Tag` that matches the scenario number on the site (extra cases that are not on the site continue after its last scenario, from `TC-27`): `TC-nn` for [UI test cases](https://automationexercise.com/test_cases), `API-nn` for the [API list](https://automationexercise.com/api_list), and `BDD-nn` for the Cucumber scenarios, which have their own numbers (a Gherkin tag such as `@BDD-01` becomes the JUnit tag `BDD-01`). Use IDs to run selected tests (see [Running Tests](#running-tests) and [Jenkins](#jenkins)). Steps, expected results and differences from the site's scenarios are described in [docs/test-cases.md](docs/test-cases.md).
+Each test has a unique ID, a JUnit `@Tag` that matches the scenario number on the site (extra cases that are not on the site continue after its last scenario: from `TC-27` for UI and from `API-15` for API): `TC-nn` for [UI test cases](https://automationexercise.com/test_cases), `API-nn` for the [API list](https://automationexercise.com/api_list), and `BDD-nn` for the Cucumber scenarios, which have their own numbers (a Gherkin tag such as `@BDD-01` becomes the JUnit tag `BDD-01`). Use IDs to run selected tests (see [Running Tests](#running-tests) and [Jenkins](#jenkins)). Steps, expected results and differences from the site's scenarios are described in [docs/test-cases.md](docs/test-cases.md).
 
 | ID | Layer | Test class | Scenario | Status |
 | --- | --- | --- | --- | --- |
@@ -146,6 +148,10 @@ Each test has a unique ID, a JUnit `@Tag` that matches the scenario number on th
 | `TC-14` | UI | `CheckoutTests` | End-to-end purchase: a guest fills the cart, registers during checkout, reviews the address and order, pays and sees the confirmation | Implemented |
 | `TC-16` | Hybrid (API + UI) | `CheckoutTests` | Account created through the API; the user logs in, orders and deletes the account in the UI, and the API no longer finds it | Implemented |
 | `TC-17` | UI | `CartTests` | Removing one of two products from the cart leaves only the other one | Implemented |
+| `TC-18` | UI | `ProductsTests` | Women → Tops and Men → Jeans from the sidebar open their category pages with products | Implemented |
+| `TC-19` | UI | `ProductsTests` | Polo and Madame from the sidebar open their brand pages, each with as many products as the sidebar says | Implemented |
+| `TC-21` | UI | `ProductsTests` | Submitting a review on a product page shows "Thank you for your review." | Implemented |
+| `TC-22` | UI | `CartTests` | A product added from Recommended Items on the home page is in the cart | Implemented |
 | `TC-27` | UI | `ProductsTests` | Negative case, not on the site's list: searching for an unknown term shows "Searched Products" and no products | Implemented |
 | `API-01` | API | `ProductsApiTests` | `GET /api/productsList` returns HTTP 200, `responseCode` 200 and a non-empty product list | Implemented |
 | `API-02` | API | `ProductsApiTests` | `POST /api/productsList` – method not supported (`405`) | Implemented |
@@ -161,6 +167,9 @@ Each test has a unique ID, a JUnit `@Tag` that matches the scenario number on th
 | `API-12` | API | `AccountApiTests` | `DELETE /api/deleteAccount` – deletes the user, who can no longer be found (`200`) | Implemented |
 | `API-13` | API | `AccountApiTests` | `PUT /api/updateAccount` – updates the user, the change is saved (`200`) | Implemented |
 | `API-14` | API | `AccountApiTests` | `GET /api/getUserDetailByEmail` – returns the user's details (`200`) | Implemented |
+| `API-15` | API | `AccountApiTests` | Negative case: `POST /api/createAccount` with an email that is already registered (`400`) | Implemented |
+| `API-16` | API | `AccountApiTests` | Negative case: `GET /api/getUserDetailByEmail` with an unknown email (`404`) | Implemented |
+| `API-17` | API | `AccountApiTests` | Negative case: `DELETE /api/deleteAccount` with a wrong password (`404`), the user still exists | Implemented |
 | `BDD-01` | UI (Cucumber) | `login.feature` | Login with valid credentials shows "Logged in as" | Implemented |
 | `BDD-02` | UI (Cucumber) | `login.feature` | Invalid credentials show "Your email or password is incorrect!" – unknown email, wrong password, both (Scenario Outline) | Implemented |
 | `BDD-03` | Hybrid (Cucumber) | `account.feature` | Account created and then deleted through the API cannot log in through the UI | Implemented |
@@ -428,8 +437,8 @@ The repository includes [Claude Code](https://claude.com/claude-code) skills in 
 | Skill | What it does |
 | --- | --- |
 | `/run-and-heal [filter]` | Runs the tests, finds the cause of each failure, fixes broken test code and runs again |
-| `/new-ui-test <number>` | Automates a scenario from the site: checks the live pages, writes page objects and the test with cleanup, runs it three times and updates the documentation |
-| `/new-api-test <number or description>` | Automates an API from the site or an extra case: checks the real response with `curl`, writes the client method and the test with cleanup, runs it three times and updates the documentation |
+| `/new-ui-test <number>` | Automates a scenario from the site: checks the live pages, writes page objects and the test with cleanup, runs it three times, updates the documentation and runs `/check-readme fix` and `/check-secrets` |
+| `/new-api-test <number or description>` | Automates an API from the site or an extra case: checks the real response with `curl`, writes the client method and the test with cleanup, runs it three times, updates the documentation and runs `/check-readme fix` and `/check-secrets` |
 | `/check-secrets [reports]` | Before a commit or push, looks for passwords, keys, tokens, real email addresses and personal paths, and reports them with masked values. It changes nothing |
 | `/check-readme [fix] [base]` | After something is added, changed or removed, checks that `README.md`, `docs/test-cases.md`, the `AGENTS.md` layout, the `CLAUDE.md` skill list and the Copilot instructions match the code: the structure tree, test IDs, settings, Jenkins, Docker, MCP and skills. Compares with `develop` unless another base is given. Reports only; with `fix` it also updates the docs, never the code |
 
@@ -509,6 +518,8 @@ The link in the description is clickable when *Manage Jenkins → Security → M
 - [x] Hybrid: account created through the API, login and order in the UI, deletion checked through the API
 - [x] UI: subscription from the home and cart pages
 - [x] UI: negative cases – signup with an existing email, search with no results
+- [x] UI: categories and brands from the sidebar
+- [x] UI: product review, adding to the cart from Recommended Items
 - [x] BDD with Cucumber: login scenarios and hybrid account scenarios (API + UI), shared state with PicoContainer
 - [x] Screenshot and page HTML on UI test failure
 - [x] Headless browser switch (`remote`) for Jenkins / CI
@@ -530,6 +541,7 @@ The link in the description is clickable when *Manage Jenkins → Security → M
 - [x] API: brands list (GET) and unsupported PUT
 - [x] API: product search
 - [x] API: full account lifecycle – create, get, update, delete
+- [x] API: account negative cases – existing email, unknown email, wrong password
 - [x] Rerun of failed tests (`-Dreruns`, Jenkins RERUN_FAILED), reported as flaky
 - [x] Allure reporting with API request/response logs and failure screenshots
 - [x] Docker Compose file for local ReportPortal
@@ -537,7 +549,6 @@ The link in the description is clickable when *Manage Jenkins → Security → M
 
 **Next**
 
-- [ ] UI: categories and brands
 - [ ] Cucumber scenarios in Jenkins, the console progress and the reports (Allure, ReportPortal)
 - [ ] JUnit tags (`smoke`, `regression`)
 - [ ] ReportPortal: REST Assured request/response logs

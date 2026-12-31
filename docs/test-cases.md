@@ -3,7 +3,8 @@
 Descriptions of the automated test cases. Each ID is the JUnit `@Tag` on the test, and the number
 matches the scenario on the site: `TC-nn` for [UI test cases](https://automationexercise.com/test_cases),
 `API-nn` for the [API list](https://automationexercise.com/api_list). Cucumber scenarios have
-their own numbers, `BDD-nn`, taken from the Gherkin tag (`@BDD-01`). Run one case with
+their own numbers, `BDD-nn`, taken from the Gherkin tag (`@BDD-01`). Cases that are not on the
+site continue after the site's last number (`TC-27`, `API-15`). Run one case with
 `./mvnw -B test -Dgroups=TC-02`.
 
 Every case says where the automated test differs from the scenario on the site, and why.
@@ -36,6 +37,10 @@ Every case says where the automated test differs from the scenario on the site, 
 | [TC-14](#tc-14-place-order-register-while-checkout) | Place order: register while checkout | UI | `CheckoutTests#shouldPlaceOrderWhenRegisteringDuringCheckout` |
 | [TC-16](#tc-16-place-order-login-before-checkout) | Place order: login before checkout | Hybrid (API + UI) | `CheckoutTests#shouldPlaceOrderWhenLoggedInBeforeCheckout` |
 | [TC-17](#tc-17-remove-products-from-cart) | Remove products from cart | UI | `CartTests#shouldRemoveProductFromCart` |
+| [TC-18](#tc-18-view-category-products) | View category products | UI | `ProductsTests#shouldShowCategoryProducts` |
+| [TC-19](#tc-19-view-brand-products) | View brand products | UI | `ProductsTests#shouldShowBrandProducts` |
+| [TC-21](#tc-21-add-review-on-product) | Add review on product | UI | `ProductsTests#shouldAddReviewOnProduct` |
+| [TC-22](#tc-22-add-to-cart-from-recommended-items) | Add to cart from Recommended items | UI | `CartTests#shouldAddRecommendedProductToCart` |
 | [TC-27](#tc-27-search-with-no-results) | Search with no results | UI | `ProductsTests#shouldShowNoProductsForUnknownSearchTerm` |
 | [API-01](#api-01-get-all-products-list) | Get all products list | API | `ProductsApiTests#shouldReturnProductsSuccessfully` |
 | [API-02](#api-02-post-to-all-products-list) | POST to all products list | API | `ProductsApiTests#shouldRejectPostToProductsList` |
@@ -51,6 +56,9 @@ Every case says where the automated test differs from the scenario on the site, 
 | [API-12](#api-12-delete-user-account) | Delete user account | API | `AccountApiTests#shouldDeleteAccount` |
 | [API-13](#api-13-update-user-account) | Update user account | API | `AccountApiTests#shouldUpdateAccount` |
 | [API-14](#api-14-get-user-detail-by-email) | Get user detail by email | API | `AccountApiTests#shouldReturnUserDetailByEmail` |
+| [API-15](#api-15-create-account-with-an-existing-email) | Create account with an existing email | API | `AccountApiTests#shouldRejectAccountWithExistingEmail` |
+| [API-16](#api-16-get-user-detail-for-an-unknown-email) | Get user detail for an unknown email | API | `AccountApiTests#shouldNotFindUnknownEmail` |
+| [API-17](#api-17-delete-account-with-a-wrong-password) | Delete account with a wrong password | API | `AccountApiTests#shouldNotDeleteAccountWithWrongPassword` |
 | [BDD-01](#bdd-01-login-with-valid-credentials) | Login with valid credentials | UI (Cucumber) | `login.feature` |
 | [BDD-02](#bdd-02-login-with-invalid-credentials) | Login with invalid credentials | UI (Cucumber) | `login.feature` |
 | [BDD-03](#bdd-03-login-with-an-account-deleted-through-the-api) | Login with an account deleted through the API | Hybrid (Cucumber) | `account.feature` |
@@ -304,6 +312,58 @@ on the *Products* page and selects them by `data-product-id`.
 **API:** the site's API has no cart endpoints, and the cart belongs to the browser session, so the
 cart cannot be prepared through the API.
 
+### TC-18 View category products
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | Open the home page. | Precondition: the Category list is visible on the left. |
+| 2 | Click *Women*, then *Tops*. | The title is "Women - Tops Products" (any case), the URL ends with `/category_products/2`, and products are shown. |
+| 3 | In the sidebar, click *Men*, then *Jeans*. | The title is "Men - Jeans Products" (any case), the URL ends with `/category_products/6`, and products are shown. |
+
+**Differs from the site:** the site clicks "for example Dress" but then expects "WOMEN - TOPS
+PRODUCTS", which is the title of *Tops*, not *Dress*. The test clicks *Tops*, so the expected title
+is the one the site gives. The site only says "any sub-category of Men"; the test uses *Jeans* and also
+checks the URL and that products are shown, because the title alone does not prove the page has
+products. Women and Kids both have a *Dress*, so the sub-category is looked up inside its main category.
+
+### TC-19 View brand products
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | Open the home page and click *Products*. | Precondition: the Brands list is visible on the left. Note the product counts next to *Polo* and *Madame*. |
+| 2 | Click *Polo*. | The title is "Brand - Polo Products" (any case), the URL ends with `/brand_products/Polo`, and the page shows as many products as the sidebar said. |
+| 3 | In the sidebar, click *Madame*. | The same checks for Madame. |
+
+**Differs from the site:** the site says "any brand" and "any other brand"; the test uses *Polo* and
+*Madame*, whose names need no URL encoding (unlike *H&M*). The product cards do not show a brand, so
+"brand products are displayed" is checked by comparing the number of products with the count in the
+sidebar. The count is read from the page, so a new product on the site does not break the test.
+
+### TC-21 Add review on product
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | Open the home page and click *Products*. | The title is "All Products" (any case). |
+| 2 | Click *View Product* on the first product. | Precondition: "Write Your Review" is visible. |
+| 3 | Enter a name, a random email and a review, and click *Submit*. | "Thank you for your review." is shown. |
+
+**What this proves:** as with the subscription (TC-10), the message comes only from JavaScript in the
+browser, no request is sent, and nothing is saved. The message disappears after 2 seconds, so the test
+reads it right after submitting. The email is a random `@example.com` address.
+
+### TC-22 Add to cart from Recommended items
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | Open the home page and move the mouse over the Recommended Items carousel at the bottom. | Precondition: "Recommended Items" (any case) is visible. |
+| 2 | Note the name of the first product on the slide that is shown, and click its *Add to cart*. | The "Added!" dialog opens. |
+| 3 | Click *View Cart*. | The URL ends with `/view_cart`, and the cart holds only the noted product. |
+
+**Differs from the site:** the site says "scroll to bottom of page". The test moves the mouse over the
+carousel instead: Selenium scrolls to it, and the mouse over it pauses the carousel, which otherwise
+changes slides every few seconds. Without the pause, the slide could change between reading the name
+and clicking, and the click would fail or add another product.
+
 ### TC-27 Search with no results
 
 This negative case is not on the site's list, so its number continues after the site's last scenario
@@ -436,6 +496,36 @@ change was saved.
 | Request | Expected result |
 | --- | --- |
 | `GET /api/getUserDetailByEmail` with `email` | HTTP `200`, `responseCode` `200`, `user.email` and `user.name` match the created account. |
+
+### Account negative cases (API-15 to API-17)
+
+These cases are not on the site's list, so their numbers continue after the site's last API
+(API-14). They use a random email and the same cleanup as API-11 to API-14.
+
+### API-15 Create account with an existing email
+
+| Request | Expected result |
+| --- | --- |
+| `POST /api/createAccount` with all account fields (precondition: returns `201`) | – |
+| The same request again | HTTP `200`, `responseCode` `400`, `message` "Email already exists!" |
+
+### API-16 Get user detail for an unknown email
+
+| Request | Expected result |
+| --- | --- |
+| `GET /api/getUserDetailByEmail` with a random email that was never registered | HTTP `200`, `responseCode` `404`, `message` "Account not found with this email, try another email!" |
+
+### API-17 Delete account with a wrong password
+
+| Request | Expected result |
+| --- | --- |
+| `POST /api/createAccount` with all account fields (precondition: returns `201`) | – |
+| `DELETE /api/deleteAccount` with the right `email` and a wrong `password` | HTTP `200`, `responseCode` `404`, `message` "Account not found!" |
+| `GET /api/getUserDetailByEmail` with the same `email` | `responseCode` `200`: the user was not deleted. |
+
+**Note:** the API answers "Account not found!" rather than a message about the password, so a
+wrong password and an unknown email look the same to the caller. The test checks that the account
+really still exists.
 
 ## BDD (Cucumber)
 

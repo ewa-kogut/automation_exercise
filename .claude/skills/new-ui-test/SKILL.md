@@ -67,12 +67,18 @@ Automate scenario `TC-$ARGUMENTS` from https://automationexercise.com/test_cases
 - `docs/test-cases.md`: a row in *Summary*, in ID order, and a section with steps, expected results,
   cleanup, and every difference from the site's scenario with its reason.
 
-## 7. Report
+## 7. Check docs and secrets
+
+1. Run `/check-readme fix`. It fills the gaps that step 6 left, e.g. a tree entry or a roadmap item.
+2. Run `/check-secrets`. If it finds anything, stop and tell the user before the report.
+
+## 8. Report
 
 Tell the user:
 - the scenario and the test method;
 - the result of each run, including site outages;
 - every difference from the site's scenario;
-- the changed files.
+- the changed files;
+- the results of `/check-readme fix` and `/check-secrets`.
 
 Never commit, push or switch branches. The user does that.
