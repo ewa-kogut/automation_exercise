@@ -1,6 +1,7 @@
 package com.qa.core.pages;
 
 import com.qa.core.config.Timeouts;
+import com.qa.core.driver.DriverManager;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
@@ -112,6 +113,11 @@ public abstract class BasePage {
 
   protected String getText(By locator) {
     return waitForVisible(locator).getText();
+  }
+
+  /** Waits for a file that the browser is downloading and returns its text. */
+  protected String readDownloadedFile(String fileName) {
+    return DriverManager.getDownloads().readText(driver, fileName);
   }
 
   protected List<String> getTexts(By locator) {

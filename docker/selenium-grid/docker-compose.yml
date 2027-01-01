@@ -19,6 +19,8 @@ x-node: &node
         # Up to 3 browsers per node at once, for parallel runs (-Dthreads=3).
         SE_NODE_MAX_SESSIONS: 3
         SE_NODE_OVERRIDE_MAX_SESSIONS: "true"
+        # Lets tests copy files downloaded by a Grid browser (TC-24).
+        SE_NODE_ENABLE_MANAGED_DOWNLOADS: "true"
         SE_SCREEN_WIDTH: 1920
         SE_SCREEN_HEIGHT: 1080
         SE_VNC_NO_PASSWORD: "true"
