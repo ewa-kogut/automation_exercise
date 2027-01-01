@@ -61,12 +61,13 @@ automation-exercise-tests
 │       │   │   └── Timeouts.java                # SHORT / MEDIUM / LONG wait durations
 │       │   ├── driver
 │       │   │   ├── DriverFactory.java           # creates Chrome, Edge, Firefox or mobile Chrome, locally or on Grid; blocks ads; sends uploaded files to Grid
-│       │   │   └── DriverManager.java           # holds the current test's WebDriver
+│       │   │   ├── DriverManager.java           # holds the current test's WebDriver and its downloads
+│       │   │   └── Downloads.java               # reads files downloaded by the browser, locally or from a Grid node
 │       │   ├── extensions
 │       │   │   ├── ConsoleProgressExtension.java # prints each test's start, result, time and error to the console
 │       │   │   ├── QuietFixturesReportPortalExtension.java # ReportPortal agent that hides passed setUp()/tearDown() from launches
 │       │   │   └── ScreenshotOnFailureExtension.java # on UI failure: screenshot + HTML to target/screenshots, Allure, ReportPortal; page title or "SITE OVERLOADED" in the console
-│       │   └── pages/BasePage.java              # explicit-wait helpers: click, type, getText, isVisible, isNotVisible, isEitherVisible, countVisible, acceptAlert
+│       │   └── pages/BasePage.java              # explicit-wait helpers: click, type, getText, isVisible, isNotVisible, isEitherVisible, countVisible, acceptAlert, getAttributes, readDownloadedFile
 │       └── resources/META-INF/services/...Extension # registers console progress and the ReportPortal agent (QuietFixturesReportPortalExtension)
 └── shop-tests                            # tests of automationexercise.com, built on core-libraries
     ├── pom.xml                                  # core-libraries, JUnit, AssertJ, Awaitility, Cucumber
@@ -92,7 +93,7 @@ automation-exercise-tests
         │   │       ├── ProductDetailsPage.java  # product name, category, price, availability, condition, brand; Write Your Review form
         │   │       ├── CartPage.java            # cart table: names, prices, quantities, totals, product count, removing a product
         │   │       ├── CheckoutPage.java        # addresses, order review, comment, place order
-        │   │       └── PaymentPage.java         # payment form and the "Order Placed!" page
+        │   │       └── PaymentPage.java         # payment form and the "Order Placed!" page, invoice download
         │   └── resources
         │       ├── config.properties            # shared, committed settings
         │       └── config-local.properties      # local credentials – git-ignored, not committed
@@ -115,8 +116,8 @@ automation-exercise-tests
             │   │   └── TestAccountData.java     # test account name, password, unique email and API form data, shared by all tests
             │   └── webui
             │       ├── WebTestBase.java         # driver setup/teardown, opens app, accepts cookies
-            │       ├── CartTests.java           # adding products to the cart (also from Recommended Items), removing them
-            │       ├── CheckoutTests.java       # end-to-end purchase: registering during checkout, hybrid API + UI
+            │       ├── CartTests.java           # adding products to the cart (also from Recommended Items), removing them, keeping them after login
+            │       ├── CheckoutTests.java       # end-to-end purchase: registering during checkout, hybrid API + UI, address check, invoice
             │       ├── ContactUsTests.java      # Contact Us form with an attachment
             │       ├── LoginTests.java
             │       ├── ProductsTests.java       # product list, product details, search, categories, brands, reviews
@@ -156,8 +157,11 @@ Each test has a unique ID, a JUnit `@Tag` that matches the scenario number on th
 | `TC-17` | UI | `CartTests` | Removing one of two products from the cart leaves only the other one | Implemented |
 | `TC-18` | UI | `ProductsTests` | Women → Tops and Men → Jeans from the sidebar open their category pages with products | Implemented |
 | `TC-19` | UI | `ProductsTests` | Polo and Madame from the sidebar open their brand pages, each with as many products as the sidebar says | Implemented |
+| `TC-20` | Hybrid (API + UI) | `CartTests` | A guest adds every product found by a search to the cart; after logging in to an account created through the API, the cart still holds all of them | Implemented |
 | `TC-21` | UI | `ProductsTests` | Submitting a review on a product page shows "Thank you for your review." | Implemented |
 | `TC-22` | UI | `CartTests` | A product added from Recommended Items on the home page is in the cart | Implemented |
+| `TC-23` | UI | `CheckoutTests` | Delivery and billing addresses on the checkout page are exactly the address entered at registration | Implemented |
+| `TC-24` | UI | `CheckoutTests` | After the purchase, *Download Invoice* saves a file with the customer's name and the order's total | Implemented |
 | `TC-27` | UI | `ProductsTests` | Negative case, not on the site's list: searching for an unknown term shows "Searched Products" and no products | Implemented |
 | `API-01` | API | `ProductsApiTests` | `GET /api/productsList` returns HTTP 200, `responseCode` 200 and a non-empty product list | Implemented |
 | `API-02` | API | `ProductsApiTests` | `POST /api/productsList` – method not supported (`405`) | Implemented |
@@ -190,6 +194,8 @@ Each test has a unique ID, a JUnit `@Tag` that matches the scenario number on th
 **Base test.** UI tests extend `WebTestBase`, which before each test creates a fresh WebDriver, opens `web.base.url` and accepts the cookie banner (only when ads are not blocked, see `block.ads`), and after each test quits the driver. Every test gets its own browser session, so tests stay independent.
 
 **Failure artifacts.** `WebTestBase` registers `ScreenshotOnFailureExtension`. When a UI test fails, the extension saves a screenshot (`.png`) and the page HTML (`.html`) to `shop-tests/target/screenshots/` while the browser is still open. It also prints the current URL, the page title and both file paths to the console, and attaches the screenshot and HTML to the Allure report (and to ReportPortal when it is on). When the site shows its overload page, which has no title, the console says `page: SITE OVERLOADED (queue full)` instead, so a CI log without screenshots still shows whether the site or the test is at fault. Screenshots can show the test account's email address, so treat them as sensitive when sharing build artifacts.
+
+**Downloads.** Each browser saves files without asking to its own folder, `shop-tests/target/downloads/<random id>`, so parallel tests cannot mix up their files. Page objects read a file with `readDownloadedFile`, which waits until the download is complete. A Grid browser saves the file on its node, so `Downloads` copies it from there through Selenium. This needs `SE_NODE_ENABLE_MANAGED_DOWNLOADS` on the nodes, which the Compose file sets.
 
 **API clients.** HTTP calls live in client classes (`api/clients` in `shop-tests`), and tests only call client methods and assert on the result. Clients extend `BaseApiClient`, which reads `api.base.url` and starts every request with `request()`: the base URL plus the `AllureRestAssured` filter, so the Allure report shows each request and response. A new client only extends `BaseApiClient` and adds its endpoint methods, e.g. `request().when().get("/brandsList")`. Tests create clients with `new BrandsApiClient()`.
 
@@ -442,6 +448,7 @@ The `docker/` folder holds Docker Compose files for two free, self-hosted tools.
 
 - ReportPortal: the first start downloads several GB of images and takes a few minutes. Log in as `superadmin` with the initial password from the compose file and change it right away.
 - Selenium Grid: each browser node runs up to 3 tests at once (`SE_NODE_MAX_SESSIONS`). To watch a test, open http://localhost:7900 (Chrome), 7901 (Edge) or 7902 (Firefox) and click *Connect*, or click the camera icon next to a session at http://localhost:4444. The ports are open only on this computer, so there is no VNC password. Safari is not available: it runs only on macOS.
+- Selenium Grid: tests ask for nodes that can hand over downloaded files (`SE_NODE_ENABLE_MANAGED_DOWNLOADS`). After a change in the Compose file, run the start command again: containers started earlier keep the old settings, and without this one no UI test gets a browser.
 - Stop with the same command, replacing `up -d` with `stop`; data is kept in Docker volumes. Passwords can be overridden in a git-ignored `.env` file next to each compose file.
 
 ## Claude Code Skills
@@ -530,7 +537,9 @@ The link in the description is clickable when *Manage Jenkins → Security → M
 - [x] UI: adding products to the cart and removing them
 - [x] UI: Contact Us form with a file upload
 - [x] UI: end-to-end checkout, registering during checkout
+- [x] UI: address check at checkout and invoice download, locally and on Grid
 - [x] Hybrid: account created through the API, login and order in the UI, deletion checked through the API
+- [x] Hybrid: searched products stay in the cart after login, account created through the API
 - [x] UI: subscription from the home and cart pages
 - [x] UI: negative cases – signup with an existing email, search with no results
 - [x] UI: categories and brands from the sidebar

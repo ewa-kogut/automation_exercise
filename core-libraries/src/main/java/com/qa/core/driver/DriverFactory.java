@@ -5,6 +5,7 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
@@ -32,6 +33,9 @@ import org.openqa.selenium.remote.RemoteWebDriver;
  *
  * <p>With {@code block.ads=true} (the default) the browser cannot reach common ad networks.
  * Their full-screen ads ({@code #google_vignette}) cover the page and swallow clicks.
+ *
+ * <p>Files are downloaded without asking: to the given folder, or on Grid to the node (see {@link
+ * Downloads}).
  */
 public final class DriverFactory {
 
@@ -62,10 +66,14 @@ public final class DriverFactory {
 
   private DriverFactory() {}
 
-  public static WebDriver createDriver() {
-    String browser = browser();
+  static boolean isGrid() {
     String gridUrl = Config.get("grid.url");
-    boolean grid = gridUrl != null && !gridUrl.isBlank();
+    return gridUrl != null && !gridUrl.isBlank();
+  }
+
+  static WebDriver createDriver(Path downloadDirectory) {
+    String browser = browser();
+    boolean grid = isGrid();
     boolean headless = !grid && Boolean.parseBoolean(Config.get("remote"));
     boolean fixedSize = grid || headless;
 
@@ -85,11 +93,15 @@ public final class DriverFactory {
     }
 
     if (grid) {
-      RemoteWebDriver driver = new RemoteWebDriver(toUrl(gridUrl.trim()), options);
+      // Needs SE_NODE_ENABLE_MANAGED_DOWNLOADS=true on the nodes.
+      options.setEnableDownloads(true);
+      RemoteWebDriver driver =
+          new RemoteWebDriver(toUrl(Config.getRequired("grid.url").trim()), options);
       // Sends files typed into <input type="file"> to the Grid node, which cannot see this disk.
       driver.setFileDetector(new LocalFileDetector());
       return driver;
     }
+    saveDownloadsTo(options, downloadDirectory);
     return switch (options) {
       case ChromeOptions chrome -> new ChromeDriver(chrome);
       case EdgeOptions edge -> new EdgeDriver(edge);
@@ -167,6 +179,21 @@ public final class DriverFactory {
               + Base64.getEncoder().encodeToString(pac.getBytes(StandardCharsets.UTF_8));
       firefox.addPreference("network.proxy.type", 2);
       firefox.addPreference("network.proxy.autoconfig_url", pacUrl);
+    }
+  }
+
+  private static void saveDownloadsTo(AbstractDriverOptions<?> options, Path directory) {
+    if (options instanceof ChromiumOptions<?> chromium) {
+      chromium.setExperimentalOption(
+          "prefs",
+          Map.of(
+              "download.default_directory",
+              directory.toString(),
+              "download.prompt_for_download",
+              false));
+    } else if (options instanceof FirefoxOptions firefox) {
+      firefox.addPreference("browser.download.folderList", 2);
+      firefox.addPreference("browser.download.dir", directory.toString());
     }
   }
 

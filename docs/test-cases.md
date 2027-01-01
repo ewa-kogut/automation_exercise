@@ -39,8 +39,11 @@ Every case says where the automated test differs from the scenario on the site, 
 | [TC-17](#tc-17-remove-products-from-cart) | Remove products from cart | UI | `CartTests#shouldRemoveProductFromCart` |
 | [TC-18](#tc-18-view-category-products) | View category products | UI | `ProductsTests#shouldShowCategoryProducts` |
 | [TC-19](#tc-19-view-brand-products) | View brand products | UI | `ProductsTests#shouldShowBrandProducts` |
+| [TC-20](#tc-20-search-products-and-verify-cart-after-login) | Search products and verify cart after login | Hybrid (API + UI) | `CartTests#shouldKeepSearchedProductsInCartAfterLogin` |
 | [TC-21](#tc-21-add-review-on-product) | Add review on product | UI | `ProductsTests#shouldAddReviewOnProduct` |
 | [TC-22](#tc-22-add-to-cart-from-recommended-items) | Add to cart from Recommended items | UI | `CartTests#shouldAddRecommendedProductToCart` |
+| [TC-23](#tc-23-verify-address-details-in-checkout-page) | Verify address details in checkout page | UI | `CheckoutTests#shouldShowRegistrationAddressAtCheckout` |
+| [TC-24](#tc-24-download-invoice-after-purchase-order) | Download invoice after purchase order | UI | `CheckoutTests#shouldDownloadInvoiceAfterPurchase` |
 | [TC-27](#tc-27-search-with-no-results) | Search with no results | UI | `ProductsTests#shouldShowNoProductsForUnknownSearchTerm` |
 | [API-01](#api-01-get-all-products-list) | Get all products list | API | `ProductsApiTests#shouldReturnProductsSuccessfully` |
 | [API-02](#api-02-post-to-all-products-list) | POST to all products list | API | `ProductsApiTests#shouldRejectPostToProductsList` |
@@ -339,6 +342,28 @@ products. Women and Kids both have a *Dress*, so the sub-category is looked up i
 "brand products are displayed" is checked by comparing the number of products with the count in the
 sidebar. The count is read from the page, so a new product on the site does not break the test.
 
+### TC-20 Search products and verify cart after login
+
+A hybrid test: the API prepares the account, and the UI does the user's part.
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | `POST /api/createAccount` with a name, a random email and the address details. | Precondition: `responseCode` is `201`. |
+| 2 | In the browser, as a guest, click *Products*. | Precondition: the title is "All Products" (any case). |
+| 3 | Search for "jean". | Preconditions: "Searched Products" is visible, at least one product is found, and every name contains "jean" (any case). |
+| 4 | Add every found product to the cart and click *Cart*. | The cart holds exactly the found products. |
+| 5 | Click *Signup / Login* and log in with the account from step 1. | "Logged in as" is shown in the header. |
+| 6 | Click *Cart* again. | The cart still holds exactly the found products. |
+
+**Cleanup:** an API call deletes the account after the test.
+
+**Differs from the site:**
+- The site's scenario assumes an existing account. The test creates one through the API. The new
+  account has an empty cart, so the products after login can only come from the guest's cart, and the
+  shared test account is not changed.
+- The product IDs are read from the search results, so a new matching product on the site does not
+  break the test.
+
 ### TC-21 Add review on product
 
 | Step | Action | Expected result |
@@ -363,6 +388,42 @@ reads it right after submitting. The email is a random `@example.com` address.
 carousel instead: Selenium scrolls to it, and the mouse over it pauses the carousel, which otherwise
 changes slides every few seconds. Without the pause, the slide could change between reading the name
 and clicking, and the click would fail or add another product.
+
+### TC-23 Verify address details in checkout page
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | Click *Signup / Login*, sign up with a name and a random email, fill in the account details, create the account and click *Continue*. | Preconditions: "ACCOUNT CREATED!", then "Logged in as Test User" in the header. |
+| 2 | Open *Products*, add one product to the cart and open the cart. | Precondition: the cart lists one product. |
+| 3 | Click *Proceed To Checkout*. | The delivery address and the billing address are both exactly the address from step 1: every line, in the same order, with nothing added. |
+| 4 | Click *Delete Account*. | "ACCOUNT DELETED!" is shown. |
+
+**Cleanup:** if the test fails before step 4, an API call deletes the account afterwards.
+
+**Differs from the site:**
+- TC-14 and TC-16 only check that each address detail appears somewhere. This test compares the whole
+  address, so it also finds a repeated, extra or misplaced line.
+- The site's final click on *Continue* is left out, and "home page is visible" is not a separate
+  assertion: the test fails anyway if the page does not open.
+
+### TC-24 Download invoice after purchase order
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | As a guest, open *Products*, note the prices of two products, add both to the cart and open the cart. | |
+| 2 | Click *Proceed To Checkout*, then *Register / Login*, and create an account with a random email. | Preconditions: "ACCOUNT CREATED!", then "Logged in as Test User" in the header. |
+| 3 | Open the cart, click *Proceed To Checkout*, enter a comment, click *Place Order* and pay with the test card. | Precondition: "ORDER PLACED!" is shown. |
+| 4 | Click *Download Invoice*. | The browser downloads `invoice.txt` with the text "Hi Test User, Your total purchase amount is *total*. Thank you", where *total* is the sum of the prices from step 1. |
+| 5 | Click *Continue*, then *Delete Account*. | "ACCOUNT DELETED!" is shown. |
+
+**Cleanup:** if the test fails before step 5, an API call deletes the account afterwards.
+
+**Differs from the site:**
+- The site only says "verify invoice is downloaded successfully". The test also checks the text, so an
+  empty file or a wrong total fails.
+- The address and the order (site's step 14) are not checked again here: TC-14 and TC-23 do that.
+- The message "Your order has been placed successfully!" is shown only for a moment, so the test
+  checks "Order Placed!" instead (as in TC-14).
 
 ### TC-27 Search with no results
 
