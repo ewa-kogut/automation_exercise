@@ -127,4 +127,13 @@ public abstract class BasePage {
         .map(WebElement::getText)
         .toList();
   }
+
+  /** Reads an HTML attribute of every matching element, in page order. */
+  protected List<String> getAttributes(By locator, String attribute) {
+    return new WebDriverWait(driver, Timeouts.MEDIUM)
+        .until(ExpectedConditions.visibilityOfAllElementsLocatedBy(locator))
+        .stream()
+        .map(element -> element.getDomAttribute(attribute))
+        .toList();
+  }
 }
