@@ -24,6 +24,9 @@ public class ProductsPage extends BasePage {
 
   private final By productName = By.cssSelector(".features_items .productinfo p");
 
+  private final By productAddToCart =
+      By.cssSelector(".features_items .productinfo a[data-product-id]");
+
   private final By firstViewProductLink =
       By.cssSelector(".features_items a[href^='/product_details/']");
 
@@ -76,6 +79,11 @@ public class ProductsPage extends BasePage {
 
   public List<String> getProductNames() {
     return getTexts(productName);
+  }
+
+  /** IDs of the products on the page, in the same order as {@link #getProductNames()}. */
+  public List<String> getProductIds() {
+    return getAttributes(productAddToCart, "data-product-id");
   }
 
   public String getProductName(String productId) {

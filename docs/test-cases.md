@@ -39,6 +39,7 @@ Every case says where the automated test differs from the scenario on the site, 
 | [TC-17](#tc-17-remove-products-from-cart) | Remove products from cart | UI | `CartTests#shouldRemoveProductFromCart` |
 | [TC-18](#tc-18-view-category-products) | View category products | UI | `ProductsTests#shouldShowCategoryProducts` |
 | [TC-19](#tc-19-view-brand-products) | View brand products | UI | `ProductsTests#shouldShowBrandProducts` |
+| [TC-20](#tc-20-search-products-and-verify-cart-after-login) | Search products and verify cart after login | Hybrid (API + UI) | `CartTests#shouldKeepSearchedProductsInCartAfterLogin` |
 | [TC-21](#tc-21-add-review-on-product) | Add review on product | UI | `ProductsTests#shouldAddReviewOnProduct` |
 | [TC-22](#tc-22-add-to-cart-from-recommended-items) | Add to cart from Recommended items | UI | `CartTests#shouldAddRecommendedProductToCart` |
 | [TC-23](#tc-23-verify-address-details-in-checkout-page) | Verify address details in checkout page | UI | `CheckoutTests#shouldShowRegistrationAddressAtCheckout` |
@@ -340,6 +341,28 @@ products. Women and Kids both have a *Dress*, so the sub-category is looked up i
 *Madame*, whose names need no URL encoding (unlike *H&M*). The product cards do not show a brand, so
 "brand products are displayed" is checked by comparing the number of products with the count in the
 sidebar. The count is read from the page, so a new product on the site does not break the test.
+
+### TC-20 Search products and verify cart after login
+
+A hybrid test: the API prepares the account, and the UI does the user's part.
+
+| Step | Action | Expected result |
+| --- | --- | --- |
+| 1 | `POST /api/createAccount` with a name, a random email and the address details. | Precondition: `responseCode` is `201`. |
+| 2 | In the browser, as a guest, click *Products*. | Precondition: the title is "All Products" (any case). |
+| 3 | Search for "jean". | Preconditions: "Searched Products" is visible, at least one product is found, and every name contains "jean" (any case). |
+| 4 | Add every found product to the cart and click *Cart*. | The cart holds exactly the found products. |
+| 5 | Click *Signup / Login* and log in with the account from step 1. | "Logged in as" is shown in the header. |
+| 6 | Click *Cart* again. | The cart still holds exactly the found products. |
+
+**Cleanup:** an API call deletes the account after the test.
+
+**Differs from the site:**
+- The site's scenario assumes an existing account. The test creates one through the API. The new
+  account has an empty cart, so the products after login can only come from the guest's cart, and the
+  shared test account is not changed.
+- The product IDs are read from the search results, so a new matching product on the site does not
+  break the test.
 
 ### TC-21 Add review on product
 

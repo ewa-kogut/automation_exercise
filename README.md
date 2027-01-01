@@ -67,7 +67,7 @@ automation-exercise-tests
 │       │   │   ├── ConsoleProgressExtension.java # prints each test's start, result, time and error to the console
 │       │   │   ├── QuietFixturesReportPortalExtension.java # ReportPortal agent that hides passed setUp()/tearDown() from launches
 │       │   │   └── ScreenshotOnFailureExtension.java # on UI failure: screenshot + HTML to target/screenshots, Allure, ReportPortal; page title or "SITE OVERLOADED" in the console
-│       │   └── pages/BasePage.java              # explicit-wait helpers: click, type, getText, isVisible, isNotVisible, isEitherVisible, countVisible, acceptAlert, readDownloadedFile
+│       │   └── pages/BasePage.java              # explicit-wait helpers: click, type, getText, isVisible, isNotVisible, isEitherVisible, countVisible, acceptAlert, getAttributes, readDownloadedFile
 │       └── resources/META-INF/services/...Extension # registers console progress and the ReportPortal agent (QuietFixturesReportPortalExtension)
 └── shop-tests                            # tests of automationexercise.com, built on core-libraries
     ├── pom.xml                                  # core-libraries, JUnit, AssertJ, Awaitility, Cucumber
@@ -116,7 +116,7 @@ automation-exercise-tests
             │   │   └── TestAccountData.java     # test account name, password, unique email and API form data, shared by all tests
             │   └── webui
             │       ├── WebTestBase.java         # driver setup/teardown, opens app, accepts cookies
-            │       ├── CartTests.java           # adding products to the cart (also from Recommended Items), removing them
+            │       ├── CartTests.java           # adding products to the cart (also from Recommended Items), removing them, keeping them after login
             │       ├── CheckoutTests.java       # end-to-end purchase: registering during checkout, hybrid API + UI, address check, invoice
             │       ├── ContactUsTests.java      # Contact Us form with an attachment
             │       ├── LoginTests.java
@@ -157,6 +157,7 @@ Each test has a unique ID, a JUnit `@Tag` that matches the scenario number on th
 | `TC-17` | UI | `CartTests` | Removing one of two products from the cart leaves only the other one | Implemented |
 | `TC-18` | UI | `ProductsTests` | Women → Tops and Men → Jeans from the sidebar open their category pages with products | Implemented |
 | `TC-19` | UI | `ProductsTests` | Polo and Madame from the sidebar open their brand pages, each with as many products as the sidebar says | Implemented |
+| `TC-20` | Hybrid (API + UI) | `CartTests` | A guest adds every product found by a search to the cart; after logging in to an account created through the API, the cart still holds all of them | Implemented |
 | `TC-21` | UI | `ProductsTests` | Submitting a review on a product page shows "Thank you for your review." | Implemented |
 | `TC-22` | UI | `CartTests` | A product added from Recommended Items on the home page is in the cart | Implemented |
 | `TC-23` | UI | `CheckoutTests` | Delivery and billing addresses on the checkout page are exactly the address entered at registration | Implemented |
@@ -538,6 +539,7 @@ The link in the description is clickable when *Manage Jenkins → Security → M
 - [x] UI: end-to-end checkout, registering during checkout
 - [x] UI: address check at checkout and invoice download, locally and on Grid
 - [x] Hybrid: account created through the API, login and order in the UI, deletion checked through the API
+- [x] Hybrid: searched products stay in the cart after login, account created through the API
 - [x] UI: subscription from the home and cart pages
 - [x] UI: negative cases – signup with an existing email, search with no results
 - [x] UI: categories and brands from the sidebar
