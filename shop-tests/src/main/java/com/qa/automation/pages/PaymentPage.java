@@ -26,6 +26,10 @@ public class PaymentPage extends BasePage {
 
   private final By orderConfirmation = By.cssSelector("h2[data-qa='order-placed'] + p");
 
+  private final By downloadInvoiceLink = By.cssSelector("a[href^='/download_invoice']");
+
+  private final By continueButton = By.cssSelector("a[data-qa='continue-button']");
+
   public PaymentPage(WebDriver driver) {
     super(driver);
   }
@@ -45,5 +49,15 @@ public class PaymentPage extends BasePage {
 
   public String getOrderConfirmation() {
     return getText(orderConfirmation);
+  }
+
+  /** Downloads the invoice, a small text file, and returns its content. */
+  public String downloadInvoice() {
+    click(downloadInvoiceLink);
+    return readDownloadedFile("invoice.txt");
+  }
+
+  public void clickContinue() {
+    click(continueButton);
   }
 }

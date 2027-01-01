@@ -157,6 +157,104 @@ public class CheckoutTests extends WebTestBase {
         .isEqualTo(404);
   }
 
+  @Test
+  @Tag("TC-23")
+  @DisplayName("Should show the address from registration on the checkout page")
+  void shouldShowRegistrationAddressAtCheckout() {
+    // Arrange – a new user registers in the UI and adds a product to the cart
+    LoginPage loginPage = new LoginPage(driver);
+    SignupPage signupPage = new SignupPage(driver);
+    HomePage homePage = new HomePage(driver);
+    ProductsPage productsPage = new ProductsPage(driver);
+    CartPage cartPage = new CartPage(driver);
+    CheckoutPage checkoutPage = new CheckoutPage(driver);
+    loginPage.openLoginPage();
+    register(loginPage, signupPage);
+    assertThat(homePage.getLoggedInText())
+        .as("Precondition: the new user is logged in")
+        .isEqualTo("Logged in as " + NAME);
+    productsPage.openProductsPage();
+    productsPage.addProductToCart(FIRST_PRODUCT_ID);
+    productsPage.viewCart();
+    assertThat(cartPage.getProductCount())
+        .as("Precondition: the product is in the cart")
+        .isEqualTo(1);
+
+    // Act
+    cartPage.proceedToCheckout();
+    List<String> deliveryAddress = checkoutPage.getDeliveryAddressLines();
+    List<String> invoiceAddress = checkoutPage.getInvoiceAddressLines();
+    homePage.deleteAccount();
+    String accountDeletedHeader = signupPage.getAccountDeletedHeader();
+
+    // Assert – every line, in order, with nothing missing or added
+    String registeredAddress = String.join(" ", SignupPage.ADDRESS_DETAILS);
+    assertThat(String.join(" ", deliveryAddress))
+        .as("Delivery address")
+        .isEqualTo(registeredAddress);
+    assertThat(String.join(" ", invoiceAddress)).as("Billing address").isEqualTo(registeredAddress);
+    assertThat(accountDeletedHeader).isEqualTo("ACCOUNT DELETED!");
+  }
+
+  @Test
+  @Tag("TC-24")
+  @DisplayName("Should download an invoice with the order's total after the purchase")
+  void shouldDownloadInvoiceAfterPurchase() {
+    // Arrange – a guest fills the cart, registers during checkout and pays
+    ProductsPage productsPage = new ProductsPage(driver);
+    CartPage cartPage = new CartPage(driver);
+    LoginPage loginPage = new LoginPage(driver);
+    SignupPage signupPage = new SignupPage(driver);
+    HomePage homePage = new HomePage(driver);
+    CheckoutPage checkoutPage = new CheckoutPage(driver);
+    PaymentPage paymentPage = new PaymentPage(driver);
+    productsPage.openProductsPage();
+    int expectedTotal =
+        rupees(productsPage.getProductPrice(FIRST_PRODUCT_ID))
+            + rupees(productsPage.getProductPrice(SECOND_PRODUCT_ID));
+    productsPage.addProductToCart(FIRST_PRODUCT_ID);
+    productsPage.continueShopping();
+    productsPage.addProductToCart(SECOND_PRODUCT_ID);
+    productsPage.viewCart();
+    cartPage.proceedToCheckout();
+    cartPage.registerFromCheckoutDialog();
+    register(loginPage, signupPage);
+    assertThat(homePage.getLoggedInText())
+        .as("Precondition: the new user is logged in")
+        .isEqualTo("Logged in as " + NAME);
+    cartPage.openCartPage();
+    cartPage.proceedToCheckout();
+    checkoutPage.placeOrder("Please leave the parcel at the door.");
+    paymentPage.payWithTestCard(NAME);
+    assertThat(paymentPage.getOrderPlacedHeader())
+        .as("Precondition: the order is placed")
+        .isEqualTo("ORDER PLACED!");
+
+    // Act
+    String invoice = paymentPage.downloadInvoice();
+    paymentPage.clickContinue();
+    homePage.deleteAccount();
+    String accountDeletedHeader = signupPage.getAccountDeletedHeader();
+
+    // Assert
+    assertThat(invoice)
+        .isEqualTo(
+            "Hi %s, Your total purchase amount is %d. Thank you".formatted(NAME, expectedTotal));
+    assertThat(accountDeletedHeader).isEqualTo("ACCOUNT DELETED!");
+  }
+
+  /** Fills in the signup form that is already open and creates the account. */
+  private void register(LoginPage loginPage, SignupPage signupPage) {
+    loginPage.signup(NAME, email);
+    signupPage.fillAccountInformation(PASSWORD);
+    signupPage.fillAddressInformation();
+    signupPage.clickCreateAccount();
+    assertThat(signupPage.getAccountCreatedHeader())
+        .as("Precondition: the account is created")
+        .isEqualTo("ACCOUNT CREATED!");
+    signupPage.clickContinue();
+  }
+
   /** Reads a price such as "Rs. 500". */
   private static int rupees(String price) {
     return Integer.parseInt(price.replaceAll("\\D", ""));

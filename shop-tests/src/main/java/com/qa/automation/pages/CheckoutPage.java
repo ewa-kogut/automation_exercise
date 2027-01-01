@@ -11,6 +11,12 @@ public class CheckoutPage extends BasePage {
 
   private final By invoiceAddress = By.id("address_invoice");
 
+  private final By deliveryAddressLines =
+      By.cssSelector("#address_delivery li:not(.address_title)");
+
+  private final By invoiceAddressLines =
+      By.cssSelector("#address_invoice li:not(.address_title)");
+
   private final By productNames = By.cssSelector("#cart_info .cart_description h4 a");
 
   // The total row has no id or class, and product rows share the price class, so the row is found
@@ -34,6 +40,16 @@ public class CheckoutPage extends BasePage {
 
   public String getInvoiceAddress() {
     return getText(invoiceAddress);
+  }
+
+  /** The address lines without the "Your delivery address" title. */
+  public List<String> getDeliveryAddressLines() {
+    return getTexts(deliveryAddressLines);
+  }
+
+  /** The address lines without the "Your billing address" title. */
+  public List<String> getInvoiceAddressLines() {
+    return getTexts(invoiceAddressLines);
   }
 
   public List<String> getProductNames() {

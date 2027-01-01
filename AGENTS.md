@@ -35,7 +35,7 @@ Two Maven modules under one parent `pom.xml`, which holds library versions and S
 - `src/main/java/com/qa/core/`
   - `api/` – `BaseApiClient`
   - `config/` – `Config`, `Timeouts`
-  - `driver/` – `DriverFactory`, `DriverManager`
+  - `driver/` – `DriverFactory`, `DriverManager`, `Downloads`
   - `extensions/` – JUnit extensions: `ScreenshotOnFailureExtension`, `ConsoleProgressExtension`, `QuietFixturesReportPortalExtension`
   - `pages/` – `BasePage`
 - `src/main/resources/META-INF/services/` – registers the extensions that run for every test
